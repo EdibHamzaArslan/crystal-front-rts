@@ -1,7 +1,7 @@
 # Light RTS — Design
 
 Date: 2026-12-12
-Status: draft, waiting for owner approval
+Status: approved by owner (2026-12-12)
 
 ## 1. Intent
 
