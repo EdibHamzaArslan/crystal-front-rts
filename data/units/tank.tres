@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UnitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/unit_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tank"
+display_name = "Tank"
+description = "Armored cannon with splash damage. Strong vs Soldiers and buildings, weak vs Rocket Soldiers."
+cost = 800
+build_time = 12.0
+max_hp = 500.0
+armor = &"vehicle"
+speed = 6.0
+attack_range = 13.0
+weapon = &"cannon"
+damage = 60.0
+reload = 2.0
+splash_radius = 2.0
+produced_at = &"war_factory"
+scene_path = "res://scenes/units/tank.tscn"

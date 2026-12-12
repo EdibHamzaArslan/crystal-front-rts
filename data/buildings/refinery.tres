@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/building_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"refinery"
+display_name = "Refinery"
+description = "Harvesters unload ore here for money. Comes with one free Harvester. Uses 30 power."
+cost = 1500
+build_time = 15.0
+max_hp = 1200.0
+power = -30
+requires = &"power_plant"
+produces = Array[StringName]([])
+footprint = Vector2(8, 6)
+buildable = true
+scene_path = "res://scenes/buildings/refinery.tscn"
