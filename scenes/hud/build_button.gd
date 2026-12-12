@@ -53,6 +53,7 @@ func _set_hover(on: bool) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		Sfx.ui(&"click")
 		clicked.emit(id, event.button_index)
 		accept_event()
 

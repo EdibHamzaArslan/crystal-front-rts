@@ -48,6 +48,7 @@ func ui(sound_name: StringName) -> void:
 	if _ui_voices.is_empty():
 		for i in UI_VOICES:
 			var q := AudioStreamPlayer.new()
+			q.process_mode = Node.PROCESS_MODE_ALWAYS  # pause menu clicks
 			add_child(q)
 			_ui_voices.append(q)
 	var p := _ui_voices[_next_ui]

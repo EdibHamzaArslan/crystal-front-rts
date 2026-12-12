@@ -57,7 +57,7 @@ Result on the dev machine (NVIDIA GeForce RTX 4070 Laptop GPU, Linux, Vulkan For
 | vsync off | 358 | 52 | 150 |
 | vsync on (120 Hz display) | 119 | 57 | 150 |
 
-The target is an average of 60 FPS or more. `min_fps` is the slowest single frame (short spikes when
+The target is an average of 60 FPS or more. `min_fps` is the slowest single frame (probably short spikes when
 units die), not a sustained rate. No performance fixes were needed.
 
 ## Export a build

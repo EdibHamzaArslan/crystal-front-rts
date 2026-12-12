@@ -46,6 +46,8 @@ func _ready() -> void:
 	Game.message.connect(_on_message)
 	Game.building_ready.connect(_on_building_ready)
 	Game.building_attacked.connect(_on_building_attacked)
+	build_tab.pressed.connect(Sfx.ui.bind(&"click"))
+	units_tab.pressed.connect(Sfx.ui.bind(&"click"))
 	build_tab.pressed.connect(_show_tab.bind(0))
 	units_tab.pressed.connect(_show_tab.bind(1))
 

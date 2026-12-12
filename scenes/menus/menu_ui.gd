@@ -19,6 +19,7 @@ static func button(text: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(220, 44)
+	b.pressed.connect(func(): Sfx.ui(&"click"))
 	b.pressed.connect(callback)
 	return b
 
