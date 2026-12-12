@@ -16,11 +16,25 @@ func bake() -> void:
 		await nav.bake_finished
 	nav.bake_navigation_mesh(true)
 	await nav.bake_finished
-	# The navigation map syncs asynchronously; wait until it has picked up the new mesh.
-	var rid := nav.get_navigation_map()
-	while await NavigationServer3D.map_changed != rid:
-		pass
+	await wait_nav_synced(nav)
 	nav_ready.emit()
+
+## Waits until the navigation map contains the region's polygons and can answer queries.
+## (map_changed alone can come from an earlier sync, e.g. when the region was added.)
+## Godot 4.8 sometimes drops a freshly baked region mesh from the map for good (the region holds
+## the mesh, the map never re-syncs), so the mesh is handed to the server again if it stays missing.
+static func wait_nav_synced(region: NavigationRegion3D) -> void:
+	var rid := region.get_navigation_map()
+	var tree := region.get_tree()
+	var frames := 0
+	await tree.physics_frame
+	while NavigationServer3D.map_get_iteration_id(rid) == 0 \
+			or not NavigationServer3D.map_get_closest_point_owner(rid, region.global_position).is_valid():
+		await tree.physics_frame
+		frames += 1
+		if frames % 30 == 0:
+			print_verbose("nav mesh missing from map after %d frames; re-sending it" % frames)
+			NavigationServer3D.region_set_navigation_mesh(region.get_rid(), region.navigation_mesh)
 
 ## Asks for a rebake; calls within 0.3 s are merged into one bake.
 func request_rebake() -> void:

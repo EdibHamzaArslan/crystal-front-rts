@@ -14,9 +14,7 @@ func bake() -> void:
 		await nav.bake_finished
 	nav.bake_navigation_mesh(true)
 	await nav.bake_finished
-	var rid := nav.get_navigation_map()
-	while await NavigationServer3D.map_changed != rid:
-		pass
+	await GameMap.wait_nav_synced(nav)
 	nav_ready.emit()
 
 func request_rebake() -> void:

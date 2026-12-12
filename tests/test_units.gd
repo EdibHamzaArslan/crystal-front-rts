@@ -29,7 +29,7 @@ func test_move_order_ignores_enemies() -> void:
 	var u := Game.spawn_unit(&"soldier", 0, Vector3(0, 0, -5))
 	var e := Game.spawn_unit(&"tank", 1, Vector3(4, 0, 0)); e.order_stop(); e.set_physics_process(false)
 	u.order_move(Vector3(0, 0, 20)); await wait_seconds(2.0)
-	assert_almost(e.hp, e.max_hp)
+	assert_almost(e.hp, e.max_hp); assert_true(u.global_position.z > 0.0, "moved: %s" % u.global_position)
 
 func test_attack_order_chases_out_of_range_target() -> void:
 	var u := Game.spawn_unit(&"tank", 0, Vector3(-20, 0, 0))
@@ -77,6 +77,7 @@ func test_shared_target_death_is_safe() -> void:  # Review Focus 2
 	await wait_seconds(8.0)
 	assert_true(not is_instance_valid(t))
 	assert_true(us.all(func(u): return u.order == Unit.Order.IDLE and (u.target == null or u.target == t2)))
+	assert_true(not is_instance_valid(t2) or t2.hp < t2.max_hp, "attackers re-acquired t2")
 
 func test_death_unregisters() -> void:
 	var u := Game.spawn_unit(&"soldier", 1, Vector3.ZERO)
@@ -104,3 +105,17 @@ func test_registry_queries() -> void:
 	Game.spawn_unit(&"soldier", 0, Vector3.ZERO); Game.spawn_unit(&"tank", 1, Vector3(5, 0, 0))
 	assert_eq(Game.units_of(0).size(), 1); assert_eq(Game.enemies_of(0).size(), 1)
 	assert_eq(Game.entities_of(1).size(), 1); assert_eq(Game.buildings_of(0).size(), 0)
+
+func test_unit_spawned_at_navmesh_height_moves() -> void:  # review finding 1
+	var u := Game.spawn_unit(&"soldier", 0, Vector3(0, 0.5, 0)); u.order_move(Vector3(10, 0, 0))
+	await wait_seconds(5.0)
+	assert_true(u.global_position.distance_to(Vector3(10, 0, 0)) < 1.0, str(u.global_position))
+
+func test_crowded_move_order_ends() -> void:  # review finding 2
+	var us: Array[Unit] = []
+	for i in 5: us.append(Game.spawn_unit(&"soldier", 0, Vector3(-10, 0, -3 + i * 1.5)))
+	for i in 4: us.append(Game.spawn_unit(&"tank", 0, Vector3(-20, 0, -6 + i * 4.0)))
+	for u in us: u.order_move(Vector3(10, 0, 0))
+	await wait_seconds(20.0)
+	var stuck := us.filter(func(u): return u.order != Unit.Order.IDLE)
+	assert_eq(stuck.size(), 0, "units still in MOVE")

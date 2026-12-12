@@ -9,6 +9,10 @@ enum Order { IDLE, MOVE, ATTACK }
 const LEASH := 15.0
 const SCAN_INTERVAL := 0.25
 const REPATH_DIST := 1.0
+## A move order ends if the unit gets no STALL_DIST closer to its destination within STALL_TIME
+## (e.g. a crowded destination where avoidance keeps it jostling).
+const STALL_TIME := 1.5
+const STALL_DIST := 0.3
 
 var order := Order.IDLE
 var target: Entity
@@ -20,6 +24,8 @@ var _turret: Node3D
 var _cooldown := 0.0
 var _scan_timer := 0.0
 var _safe_velocity := Vector3.ZERO
+var _stall_time := 0.0
+var _stall_best := INF  # closest flat distance to the move destination so far
 
 func setup(p_side: int, p_def: Resource) -> void:
 	super(p_side, p_def)
@@ -30,6 +36,7 @@ func setup(p_side: int, p_def: Resource) -> void:
 	_turret = get_node_or_null(^"ModelCrimson/Turret" if crimson else ^"ModelAzure/Turret")
 
 func _ready() -> void:
+	global_position.y = 0.0  # units live on the ground plane; the agent's path_height_offset assumes it
 	guard_pos = global_position
 	agent.radius = radius
 	agent.max_speed = speed
@@ -40,6 +47,8 @@ func order_move(pos: Vector3) -> void:
 	order = Order.MOVE
 	target = null
 	agent.target_position = pos
+	_stall_time = 0.0
+	_stall_best = INF
 
 func order_attack(t: Entity) -> void:
 	order = Order.ATTACK
@@ -60,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	var moving := false
 	match order:
 		Order.MOVE:
-			if agent.is_navigation_finished():
+			if agent.is_navigation_finished() or _stalled(delta):
 				order_stop()
 			else:
 				moving = true
@@ -154,6 +163,15 @@ func _hold_here() -> void:
 	guard_pos = global_position
 	if is_inside_tree():
 		agent.target_position = global_position
+
+func _stalled(delta: float) -> bool:
+	var d := _flat_dist(global_position, agent.target_position)
+	if d < _stall_best - STALL_DIST:
+		_stall_best = d
+		_stall_time = 0.0
+		return false
+	_stall_time += delta
+	return _stall_time >= STALL_TIME
 
 func _valid(t) -> bool:  # untyped: t may already be freed
 	return is_instance_valid(t) and t.is_alive()

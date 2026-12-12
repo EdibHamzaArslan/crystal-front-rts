@@ -59,3 +59,11 @@ func test_ore_take_shrinks_field() -> void:
 	assert_eq(f.take(300), 300); assert_eq(f.amount, start - 300)
 	f.amount = 100; assert_eq(f.take(300), 100); assert_true(f.is_empty())
 	assert_eq(f.take(300), 0)
+
+func test_nav_usable_right_after_nav_ready() -> void:  # review finding 3
+	for i in 6:
+		var a: Node3D = load("res://tests/arena.tscn").instantiate(); add_child(a)
+		a.bake(); await a.nav_ready
+		var path := NavigationServer3D.map_get_path(a.nav.get_navigation_map(), Vector3(-5, 0, 0), Vector3(5, 0, 0), true)
+		assert_true(path.size() > 1, "arena %d: empty path right after nav_ready" % i)
+		a.queue_free(); await get_tree().physics_frame; await get_tree().physics_frame
