@@ -9,7 +9,7 @@ signal match_over(winner: int)
 
 var sides: Array[SideState] = []
 var match_time := 0.0  # seconds of unpaused game time since reset()
-var map: Node  # GameMap or the test arena
+var map: GameMap  # the match map or the test arena
 var world: Node3D  # container that entities are spawned into
 var _entities: Array[Entity] = []
 

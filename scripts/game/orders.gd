@@ -71,8 +71,7 @@ static func can_place(side: int, id: StringName, pos: Vector3) -> bool:
 		for u in Game.units_of(s):
 			blockers.append(PlacementRules.footprint_rect(u.global_position, Vector2.ONE * u.radius * 2.0))
 	blockers.append_array(Game.map.blocker_rects())
-	var map: Object = Game.map
-	return PlacementRules.is_valid(r, own, blockers, map.BOUNDS)
+	return PlacementRules.is_valid(r, own, blockers, Game.map.bounds)
 
 ## Places the side's READY building at `pos`. False (and the building stays READY) if invalid.
 static func place_building(side: int, pos: Vector3) -> bool:
@@ -99,7 +98,7 @@ static func queued_count(side: int, id: StringName) -> int:
 static func _pick_factory(side: int, type: StringName) -> Building:
 	var best: Building = null
 	for b in Game.buildings_of(side):
-		if b.def.id == type and b.queue != null and b.is_alive() and b.queue.size() < Building.QUEUE_MAX:
+		if b.def.id == type and b.has_room():
 			if best == null or b.queue.size() < best.queue.size():
 				best = b
 	return best

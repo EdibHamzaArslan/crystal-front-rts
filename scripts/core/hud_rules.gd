@@ -23,7 +23,7 @@ static func button_state(id: StringName, side: SideState) -> BtnState:
 ## True if the side has no factory of `type` with room left in its queue.
 static func all_factories_full(side: int, type: StringName) -> bool:
 	for b in Game.buildings_of(side):
-		if b.def.id == type and b.queue != null and b.is_alive() and b.queue.size() < Building.QUEUE_MAX:
+		if b.def.id == type and b.has_room():
 			return false
 	return true
 
