@@ -104,7 +104,7 @@ Damage multipliers (weapon vs. armor):
 | Weapon \ Armor | Infantry | Vehicle | Building |
 |----------------|----------|---------|----------|
 | Bullets | 1.0 | 0.25 | 0.2 |
-| Rocket | 0.3 | 1.5 | 1.0 |
+| Rocket | 0.3 | 2.0 | 1.0 |
 | Cannon | 1.25 | 0.8 | 1.2 |
 
 **Unit behavior**
@@ -154,7 +154,7 @@ Construction works like a classic sidebar RTS, with no builder units:
 - **Camera:** tilted ~55° down, fixed rotation (no rotating), perspective. Pan with WASD/arrow keys, by touching the screen edge with the mouse, or by dragging with the middle mouse button. Zoom with the mouse wheel between a close and a far limit. Camera stays inside the map bounds. Starts centered on the player's HQ. Clicking the minimap jumps the camera there.
 - **Selection:** left-click a unit or building; left-drag draws a box that selects your units only (not buildings); Shift+click / Shift+drag adds to the selection. Clicking empty ground deselects.
 - **Orders** (right-click): on ground = move; on an enemy unit/building = attack; Harvester on an ore field = harvest there; factory selected = set rally point.
-- **S** = stop. **Esc** = cancel placement, otherwise pause.
+- **X** = stop (S is taken by WASD camera pan). **Esc** = cancel placement, otherwise pause.
 - **Feedback:** green selection rings under selected units, health bars over damaged or selected units/buildings, a small marker where a move order was given.
 
 ### 5.8 HUD (see the mockups for layout)
