@@ -41,6 +41,6 @@ static func spread(center: Vector3, n: int, spacing := SPREAD) -> Array[Vector3]
 	var rows := ceili(float(n) / maxi(cols, 1))
 	for i in n:
 		var x := (i % cols - (cols - 1) / 2.0) * spacing
-		var z := (i / cols - (rows - 1) / 2.0) * spacing
+		var z := (floori(float(i) / cols) - (rows - 1) / 2.0) * spacing
 		out.append(center + Vector3(x, 0, z))
 	return out

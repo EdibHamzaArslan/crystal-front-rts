@@ -32,7 +32,9 @@ func _ready() -> void:
 
 func get_selection() -> Array[Entity]:
 	_prune()
-	return selection
+	var out: Array[Entity] = []
+	out.assign(selection)  # a copy, so callers can't change the selection behind our back
+	return out
 
 func _set_selection(v: Array[Entity]) -> void:
 	for i in selection.size():
@@ -102,14 +104,17 @@ func _paint_ghost(valid: bool) -> void:
 	for m in ghost.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = _ok_mat if valid else _bad_mat
 
-func _ghost_pos() -> Vector3:
-	var p := camera.ground_point(camera.get_viewport().get_mouse_position()) if camera else Vector3.ZERO
+## Grid-snapped ground point under `screen` (default: the current mouse position).
+func _ghost_pos(screen: Variant = null) -> Vector3:
+	if camera == null:
+		return Vector3.ZERO
+	var p := camera.ground_point(screen if screen != null else camera.get_viewport().get_mouse_position())
 	return Vector3(roundf(p.x), 0, roundf(p.z))
 
-func _update_ghost() -> void:
+func _update_ghost(screen: Variant = null) -> void:
 	if ghost == null:
 		return
-	var p := _ghost_pos()
+	var p := _ghost_pos(screen)
 	ghost.global_position = p
 	_paint_ghost(Orders.can_place(SIDE, placing, p))
 
@@ -144,7 +149,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_right_click(event.position)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _pressing:
-		if _dragging or event.position.distance_to(_press_pos) > DRAG_PX:
+		if (event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			_end_drag()  # the release landed on a HUD control that stopped it
+		elif _dragging or event.position.distance_to(_press_pos) > DRAG_PX:
 			_dragging = true
 			drag_rect = Rect2(_press_pos, event.position - _press_pos)
 	elif event.is_action_pressed(&"stop"):
@@ -159,9 +166,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _left_button(event: InputEventMouseButton) -> void:
 	if event.pressed:
 		if placing != &"":
-			_update_ghost()
-			if Orders.place_building(SIDE, _ghost_pos()):
+			_update_ghost(event.position)
+			if Orders.place_building(SIDE, _ghost_pos(event.position)):
 				cancel_placement()
+			get_viewport().set_input_as_handled()
 			return  # while placing, clicks don't select
 		_pressing = true
 		_dragging = false
@@ -169,17 +177,16 @@ func _left_button(event: InputEventMouseButton) -> void:
 		return
 	if not _pressing:
 		return  # release of a press that placed a building
-	_pressing = false
 	var add: bool = event.shift_pressed
 	var picked: Array = []
-	if _dragging:
-		picked = SelectionRules.box_select(drag_rect, _box_candidates(), SIDE)
+	if _dragging or event.position.distance_to(_press_pos) > DRAG_PX:
+		var box := Rect2(_press_pos, event.position - _press_pos)
+		picked = SelectionRules.box_select(box, _box_candidates(), SIDE)
 	else:
 		var hit := _pick(event.position)
 		if hit is Entity and hit.side == SIDE:
 			picked = [hit]
-	_dragging = false
-	drag_rect = Rect2()
+	_end_drag()
 	var sel: Array[Entity] = []
 	if add:
 		sel.assign(get_selection())
@@ -187,6 +194,11 @@ func _left_button(event: InputEventMouseButton) -> void:
 		if not sel.has(e):
 			sel.append(e)
 	selection = sel
+
+func _end_drag() -> void:
+	_pressing = false
+	_dragging = false
+	drag_rect = Rect2()
 
 func _box_candidates() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
