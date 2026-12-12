@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	money_label.text = _thousands(s.money)
 	var low := s.is_low_power()
 	power_bar.max_value = maxi(s.power_produced, 1)
-	power_bar.value = power_bar.max_value if low else s.power_used  # used / produced; full red when low
+	power_bar.value = power_bar.max_value if low else float(s.power_used)  # used / produced; full red when low
 	power_label.text = "%d / %d" % [s.power_used, s.power_produced]
 	if low != _low_power:
 		_set_power_fill(low)
@@ -126,6 +126,8 @@ func _on_button_clicked(id: StringName, button_index: int) -> void:
 		player_input.begin_placement(id)
 	elif front == null:
 		Orders.order_building(SIDE, id)  # tells the player why when it fails
+	else:
+		_push("Already building " + front.display_name)
 
 # --- messages ---
 
