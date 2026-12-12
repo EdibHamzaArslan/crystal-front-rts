@@ -10,6 +10,7 @@ const POWER_MARGIN := 40
 const WAVE_BASE := 2500.0
 const WAVE_GROWTH := 1.25
 const FIRST_WAVE_TIME := 330.0
+const STALL_TIME := 90.0  # an army whose value hasn't grown this long is sent anyway (ore ran out)
 
 var _cycle := 0  # position in the soldier / rocket soldier / tank rotation
 
@@ -27,6 +28,11 @@ func next_building(s: SideState) -> StringName:
 
 func harvesters_wanted(s: SideState) -> int:
 	return 2 * s.count(&"refinery")
+
+## True when the side has fewer harvesters than it wants (`have` includes queued ones) and
+## could build one. The AI reserves the harvester's price before buying army, so losses are replaced first.
+func needs_harvester(s: SideState, have: int) -> bool:
+	return have < harvesters_wanted(s) and s.meets_requirement(Defs.unit(&"harvester"))
 
 ## Counter to the enemy's most numerous combat type. If that unit can't be built or there is no
 ## enemy army, rotates through the buildable combat units. &"" if nothing is buildable.
@@ -49,8 +55,11 @@ func choose_unit(enemy_counts: Dictionary, s: SideState) -> StringName:
 func wave_threshold(wave: int) -> int:
 	return int(WAVE_BASE * pow(WAVE_GROWTH, wave))
 
-## Attack once the army is worth the wave's threshold; the first wave also goes after FIRST_WAVE_TIME.
-func should_attack(army_value: int, wave: int, elapsed: float) -> bool:
+## Attack once the army is worth the wave's threshold; the first wave also goes after FIRST_WAVE_TIME,
+## and any non-empty army goes once it has stopped growing for STALL_TIME (no income left).
+func should_attack(army_value: int, wave: int, elapsed: float, stalled_for := 0.0) -> bool:
 	if army_value >= wave_threshold(wave):
+		return true
+	if army_value > 0 and stalled_for >= STALL_TIME:
 		return true
 	return wave == 0 and elapsed >= FIRST_WAVE_TIME and army_value > 0

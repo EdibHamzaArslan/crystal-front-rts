@@ -53,6 +53,7 @@ func _ready() -> void:
 		t.queue_free()
 		await get_tree().process_frame
 		Engine.time_scale = 1.0
+		get_tree().paused = false
 		if has_node("/root/Game"):
 			get_node("/root/Game").reset()
 	if failed.is_empty():

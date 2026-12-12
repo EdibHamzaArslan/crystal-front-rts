@@ -11,6 +11,7 @@ const RALLY_DISTANCE := 15.0
 const RALLY_TOLERANCE := 8.0  # idle units this close to the rally point stay put
 const DEFENSE_RADIUS := 40.0
 const QUEUE_TARGET := 2
+const WAVE_ENGAGE_MARGIN := 4.0  # wave units attack enemy units this far beyond weapon range
 const FACTORIES: Array[StringName] = [&"barracks", &"war_factory"]
 
 @export var side := 1
@@ -21,6 +22,8 @@ var _active := false
 var _since_think := 0.0
 var _elapsed := 0.0
 var _wave_units: Array[Unit] = []
+var _last_value := 0  # gathering army value at the last think
+var _grew_at := 0.0  # _elapsed when that value last grew
 
 func _ready() -> void:
 	Game.building_attacked.connect(_on_building_attacked)
@@ -116,12 +119,15 @@ func _base_position() -> Variant:
 
 # --- economy and army production ------------------------------------------------------------
 
-func _think_harvesters(s: SideState) -> void:
+func _harvester_count() -> int:
 	var have := Orders.queued_count(side, &"harvester")
 	for u in Game.units_of(side):
 		if u is Harvester:
 			have += 1
-	if have < brain.harvesters_wanted(s) and s.meets_requirement(Defs.unit(&"harvester")):
+	return have
+
+func _think_harvesters(s: SideState) -> void:
+	if brain.needs_harvester(s, _harvester_count()):
 		Orders.order_unit(side, &"harvester")
 
 func _think_army_production(s: SideState) -> void:
@@ -135,6 +141,8 @@ func _think_army_production(s: SideState) -> void:
 	var next := brain.next_building(s)  # keep the next building affordable
 	if next != &"" and s.build_slot.size() == 0:
 		reserve -= Stats.cost(Defs.building(next), s.faction)
+	if brain.needs_harvester(s, _harvester_count()):
+		reserve -= Stats.cost(Defs.unit(&"harvester"), s.faction)  # a lost harvester comes before army
 	if reserve >= 0:
 		Orders.order_unit(side, id)
 
@@ -181,9 +189,14 @@ func _think_army(s: SideState) -> void:
 			continue
 		gathering.append(u)
 		value += Stats.cost(u.def, s.faction)
-	if brain.should_attack(value, wave, _elapsed):
+	if value > _last_value:
+		_grew_at = _elapsed
+	_last_value = value
+	if brain.should_attack(value, wave, _elapsed, _elapsed - _grew_at):
 		_wave_units.append_array(gathering)
 		wave += 1
+		_last_value = 0
+		_grew_at = _elapsed
 	else:
 		var slots := SelectionRules.spread(rally, gathering.size())
 		for i in gathering.size():
@@ -191,10 +204,26 @@ func _think_army(s: SideState) -> void:
 			if u.is_idle() and u.global_position.distance_to(rally) > RALLY_TOLERANCE:
 				u.order_move(slots[i])
 	for u in _wave_units:
-		if u.is_idle() or not is_instance_valid(u.target):
+		var met := _unit_in_reach(u)
+		if met != null and not u.target is Unit:
+			u.order_attack(met)  # fight units met on the way; back to buildings once it dies
+		elif u.is_idle() or not is_instance_valid(u.target) or not u.target.is_alive():
 			var t := _nearest_target(u.global_position)
 			if t != null:
 				u.order_attack(t)
+
+## Nearest visible enemy unit within weapon range + WAVE_ENGAGE_MARGIN of `u`, or null.
+func _unit_in_reach(u: Unit) -> Entity:
+	var best: Entity = null
+	var best_d := INF
+	var reach: float = u.def.attack_range + WAVE_ENGAGE_MARGIN
+	for e in Game.enemies_of(side):
+		if e is Unit and e.is_alive() and Game.is_visible_to(side, e):
+			var d: float = u.global_position.distance_to(e.global_position) - e.radius
+			if d <= reach and d < best_d:
+				best = e
+				best_d = d
+	return best
 
 ## Nearest visible enemy building, else nearest visible enemy unit.
 func _nearest_target(from: Vector3) -> Entity:
@@ -222,8 +251,11 @@ func _on_building_attacked(attacked_side: int, attacker) -> void:
 	if base == null:
 		return
 	for u in _combat_units():
-		if u.order == Unit.Order.ATTACK:
-			continue  # already fighting; this signal fires on every hit
-		if u in _wave_units and u.global_position.distance_to(base) > DEFENSE_RADIUS:
+		if u.target == attacker:
+			continue  # already on it; this signal fires on every hit
+		var near_base: bool = u.global_position.distance_to(base) <= DEFENSE_RADIUS
+		if u in _wave_units and not near_base:
 			continue
+		if u.order == Unit.Order.ATTACK and not near_base:
+			continue  # fighting away from home
 		u.order_attack(attacker)

@@ -83,3 +83,30 @@ func test_wave_rules() -> void:
 	assert_true(b.should_attack(3125, 1, 10.0))
 	assert_true(not b.should_attack(0, 0, 400.0))
 	assert_true(not b.should_attack(2000, 1, 400.0))
+
+func test_stalled_army_launches_wave() -> void:
+	var b := AIBrain.new()
+	# worth 4500 but the next wave needs 6103: it would wait forever once income is gone
+	assert_true(not b.should_attack(4500, 5, 1500.0, 30.0))
+	assert_true(b.should_attack(4500, 5, 1500.0, 90.0))
+	assert_true(not b.should_attack(0, 5, 1500.0, 500.0))  # nothing to send
+	assert_true(not b.should_attack(4500, 5, 1500.0))  # default: not stalled
+
+func test_missing_harvester_is_reserved_first() -> void:
+	var b := AIBrain.new()
+	var s := _full_side()
+	assert_true(b.needs_harvester(s, 1))  # 2 refineries want 4
+	assert_true(not b.needs_harvester(s, 4))
+	var bare := _side()
+	assert_true(not b.needs_harvester(bare, 0))  # no refinery, none wanted
+	var no_factory := _side()
+	no_factory.add_building(Defs.building(&"power_plant"))
+	no_factory.add_building(Defs.building(&"refinery"))
+	no_factory.add_building(Defs.building(&"refinery"))
+	assert_true(not b.needs_harvester(no_factory, 0))  # harvester not buildable yet
+
+func _full_side() -> SideState:
+	var s := _side()
+	for id in [&"power_plant", &"refinery", &"barracks", &"power_plant", &"war_factory", &"refinery"]:
+		s.add_building(Defs.building(id))
+	return s
