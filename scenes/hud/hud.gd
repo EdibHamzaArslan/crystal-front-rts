@@ -138,11 +138,13 @@ func _on_message(text: String, side: int) -> void:
 func _on_building_ready(side: int) -> void:
 	if side == SIDE:
 		_push("Building ready")
+		Sfx.ui(&"building_ready")
 
 func _on_building_attacked(side: int, _attacker: Entity) -> void:
 	if side == SIDE and _since_attack_msg >= ATTACK_MSG_EVERY:
 		_since_attack_msg = 0.0
 		_push("Base under attack")
+		Sfx.ui(&"alert")
 
 func _push(text: String) -> void:
 	_feed.append({text = text, left = MSG_TIME})

@@ -14,6 +14,7 @@ const FIELD_REACH := OreField.RADIUS - 1.0  # within this of the field's center 
 ## Within this of the Dock counts as docked. Larger than two harvester radii, so a second
 ## harvester can dock next to one that's still unloading instead of waiting for it.
 const DOCK_REACH := 2.5
+const DUST_EVERY := 0.3  # seconds between dust puffs while driving
 
 var hstate := HState.SEEK
 var load := 0  # (shadows the global load(); use ResourceLoader.load in this script)
@@ -21,6 +22,7 @@ var field: OreField
 var refinery: Building
 var paused := false  # true after a manual move, until order_harvest or order_stop
 var _timer := 0.0
+var _dust_in := 0.0
 
 @onready var _cargo: Array[Node3D] = [$ModelAzure/Cargo, $ModelCrimson/Cargo]
 
@@ -54,6 +56,10 @@ func order_attack(_t: Entity) -> void:
 	pass
 
 func _physics_process(delta: float) -> void:
+	_dust_in -= delta
+	if _dust_in <= 0.0 and _safe_velocity.length_squared() > 1.0:
+		_dust_in = DUST_EVERY
+		Effects.dust(global_position)
 	if not paused:
 		_tick_loop(delta)
 	super(delta)  # Unit moves it (MOVE order) or keeps it still (IDLE, nothing to attack)
@@ -102,6 +108,7 @@ func _tick_loop(delta: float) -> void:
 				_go_unload()  # keeps the load
 			elif _timer <= 0.0:
 				Game.sides[side].add_income(load)
+				Sfx.play_at(&"unload", global_position)
 				load = 0
 				_update_cargo()
 				_seek()

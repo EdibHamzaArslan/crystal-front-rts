@@ -168,6 +168,7 @@ func _left_button(event: InputEventMouseButton) -> void:
 		if placing != &"":
 			_update_ghost(event.position)
 			if Orders.place_building(SIDE, _ghost_pos(event.position)):
+				Sfx.ui(&"place")
 				cancel_placement()
 			get_viewport().set_input_as_handled()
 			return  # while placing, clicks don't select
@@ -255,6 +256,7 @@ func _right_click(screen: Vector2) -> void:
 		&"move":
 			_move_group(units, ground)
 			Effects.move_marker(ground)
+			Sfx.ui(&"click")
 
 func _move_group(units: Array[Unit], center: Vector3) -> void:
 	var pts := SelectionRules.spread(center, units.size())

@@ -83,5 +83,11 @@ func _die() -> void:
 	_dead = true
 	died.emit(self)
 	Game.entity_died.emit(self)
+	_death_fx()
 	Game.unregister(self)
 	queue_free()
+
+## Explosion and sound on death. Units get a small one; Building overrides this.
+func _death_fx() -> void:
+	Effects.explosion(global_position + Vector3(0, 0.5, 0), false)
+	Sfx.play_at(&"explosion_small", global_position)
