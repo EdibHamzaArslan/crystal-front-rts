@@ -13,7 +13,7 @@ var _cards := {}  # StringName -> PanelContainer
 
 func _ready() -> void:
 	get_tree().paused = false
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = MenuUI.BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
