@@ -22,8 +22,8 @@ var _active := false
 var _since_think := 0.0
 var _elapsed := 0.0
 var _wave_units: Array[Unit] = []
-var _last_value := 0  # gathering army value at the last think
-var _grew_at := 0.0  # _elapsed when that value last grew
+var _last_income := 0  # side's total_income at the last think
+var _income_grew_at := 0.0  # _elapsed when it last grew
 
 func _ready() -> void:
 	Game.building_attacked.connect(_on_building_attacked)
@@ -189,14 +189,13 @@ func _think_army(s: SideState) -> void:
 			continue
 		gathering.append(u)
 		value += Stats.cost(u.def, s.faction)
-	if value > _last_value:
-		_grew_at = _elapsed
-	_last_value = value
-	if brain.should_attack(value, wave, _elapsed, _elapsed - _grew_at):
+	var income: int = Game.sides[side].total_income
+	if income > _last_income:
+		_income_grew_at = _elapsed
+	_last_income = income
+	if brain.should_attack(value, wave, _elapsed, _elapsed - _income_grew_at):
 		_wave_units.append_array(gathering)
 		wave += 1
-		_last_value = 0
-		_grew_at = _elapsed
 	else:
 		var slots := SelectionRules.spread(rally, gathering.size())
 		for i in gathering.size():
@@ -205,7 +204,7 @@ func _think_army(s: SideState) -> void:
 				u.order_move(slots[i])
 	for u in _wave_units:
 		var met := _unit_in_reach(u)
-		if met != null and not u.target is Unit:
+		if met != null and not _targets_unit(u):
 			u.order_attack(met)  # fight units met on the way; back to buildings once it dies
 		elif u.is_idle() or not is_instance_valid(u.target) or not u.target.is_alive():
 			var t := _nearest_target(u.global_position)
@@ -242,6 +241,9 @@ func _nearest_target(from: Vector3) -> Entity:
 
 # --- defense --------------------------------------------------------------------------------
 
+func _targets_unit(u: Unit) -> bool:
+	return is_instance_valid(u.target) and u.target is Unit and u.target.is_alive()
+
 func _on_building_attacked(attacked_side: int, attacker) -> void:
 	if attacked_side != side or not is_instance_valid(attacker) or not _active:
 		return
@@ -251,11 +253,9 @@ func _on_building_attacked(attacked_side: int, attacker) -> void:
 	if base == null:
 		return
 	for u in _combat_units():
-		if u.target == attacker:
-			continue  # already on it; this signal fires on every hit
+		if _targets_unit(u):
+			continue  # already fighting a unit; this signal fires on every hit
 		var near_base: bool = u.global_position.distance_to(base) <= DEFENSE_RADIUS
 		if u in _wave_units and not near_base:
 			continue
-		if u.order == Unit.Order.ATTACK and not near_base:
-			continue  # fighting away from home
 		u.order_attack(attacker)

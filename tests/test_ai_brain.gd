@@ -87,10 +87,15 @@ func test_wave_rules() -> void:
 func test_stalled_army_launches_wave() -> void:
 	var b := AIBrain.new()
 	# worth 4500 but the next wave needs 6103: it would wait forever once income is gone
-	assert_true(not b.should_attack(4500, 5, 1500.0, 30.0))
+	assert_true(not b.should_attack(4500, 5, 1500.0, 30.0))  # income stopped only 30 s ago
 	assert_true(b.should_attack(4500, 5, 1500.0, 90.0))
 	assert_true(not b.should_attack(0, 5, 1500.0, 500.0))  # nothing to send
-	assert_true(not b.should_attack(4500, 5, 1500.0))  # default: not stalled
+	assert_true(not b.should_attack(4500, 5, 1500.0))  # default: income still growing
+	# normal early play: income keeps coming, so a flat army is just saving money
+	assert_true(not b.should_attack(695, 0, 157.0, 0.0))
+	# no stall launch before the first-wave time, even if income reads flat
+	assert_true(not b.should_attack(695, 0, 200.0, 120.0))
+	assert_true(b.should_attack(695, 0, 335.0, 120.0))
 
 func test_missing_harvester_is_reserved_first() -> void:
 	var b := AIBrain.new()

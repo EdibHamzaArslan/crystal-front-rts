@@ -10,7 +10,7 @@ const POWER_MARGIN := 40
 const WAVE_BASE := 2500.0
 const WAVE_GROWTH := 1.25
 const FIRST_WAVE_TIME := 330.0
-const STALL_TIME := 90.0  # an army whose value hasn't grown this long is sent anyway (ore ran out)
+const STALL_TIME := 90.0  # income flat this long means the ore ran out; the army is then sent anyway
 
 var _cycle := 0  # position in the soldier / rocket soldier / tank rotation
 
@@ -56,10 +56,10 @@ func wave_threshold(wave: int) -> int:
 	return int(WAVE_BASE * pow(WAVE_GROWTH, wave))
 
 ## Attack once the army is worth the wave's threshold; the first wave also goes after FIRST_WAVE_TIME,
-## and any non-empty army goes once it has stopped growing for STALL_TIME (no income left).
-func should_attack(army_value: int, wave: int, elapsed: float, stalled_for := 0.0) -> bool:
+## and, from FIRST_WAVE_TIME on, any non-empty army goes once income has been flat for STALL_TIME.
+func should_attack(army_value: int, wave: int, elapsed: float, income_stalled_for := 0.0) -> bool:
 	if army_value >= wave_threshold(wave):
 		return true
-	if army_value > 0 and stalled_for >= STALL_TIME:
+	if army_value > 0 and elapsed >= FIRST_WAVE_TIME and income_stalled_for >= STALL_TIME:
 		return true
 	return wave == 0 and elapsed >= FIRST_WAVE_TIME and army_value > 0
