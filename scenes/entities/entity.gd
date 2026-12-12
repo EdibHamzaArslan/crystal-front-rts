@@ -10,7 +10,12 @@ var side := 0
 var def: Resource
 var hp := 1.0
 var max_hp := 1.0
-var selected := false
+var selected := false:  # set by PlayerInput; shows a ring on the ground
+	set(v):
+		selected = v
+		_show_ring(v)
+var _ring: MeshInstance3D
+static var _ring_mat: StandardMaterial3D
 var _dead := false
 
 ## Call before adding to the tree. Applies faction stats and team color.
@@ -32,6 +37,33 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	Game.unregister(self)
+
+## Radius of the selection ring and the width basis of the health bar.
+func ring_radius() -> float:
+	return radius
+
+func _show_ring(on: bool) -> void:
+	if on and _ring == null:
+		var r := ring_radius()
+		var torus := TorusMesh.new()
+		torus.inner_radius = r
+		torus.outer_radius = r + clampf(r * 0.08, 0.08, 0.3)
+		torus.rings = 32
+		torus.ring_segments = 4
+		if _ring_mat == null:
+			_ring_mat = StandardMaterial3D.new()
+			_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_ring_mat.albedo_color = Color(0.45, 1.0, 0.45)
+		_ring = MeshInstance3D.new()
+		_ring.name = "SelectionRing"
+		_ring.mesh = torus
+		_ring.material_override = _ring_mat
+		_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ring.position.y = 0.06
+		_ring.scale.y = 0.15  # a flat band on the ground
+		add_child(_ring)
+	if _ring != null:
+		_ring.visible = on
 
 func armor() -> StringName:
 	return def.armor if def is UnitDef else &"building"

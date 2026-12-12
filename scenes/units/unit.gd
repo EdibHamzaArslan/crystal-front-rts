@@ -56,6 +56,10 @@ func order_attack(t: Entity) -> void:
 	target = t
 
 func order_stop() -> void:
+	_end_order()
+
+## Goes idle where it stands. Used when an order ends by itself; order_stop() is the player's X.
+func _end_order() -> void:
 	order = Order.IDLE
 	target = null
 	_hold_here()
@@ -71,12 +75,12 @@ func _physics_process(delta: float) -> void:
 	match order:
 		Order.MOVE:
 			if agent.is_navigation_finished() or _stalled(delta):
-				order_stop()
+				_end_order()
 			else:
 				moving = true
 		Order.ATTACK:
 			if not _valid(target):
-				order_stop()  # go idle; the idle scan re-acquires
+				_end_order()  # go idle; the idle scan re-acquires
 			else:
 				moving = _engage(target)
 		Order.IDLE:

@@ -4,7 +4,8 @@ extends RefCounted
 
 var _max_size: int
 var _hold: bool
-var _items: Array[Dictionary] = []  # {def, cost, time, progress}
+var _items: Array[Dictionary] = []  # {def, cost, time, progress, seq}
+static var _next_seq := 0  # order number shared by all queues, so cancels can find the newest item
 
 func _init(max_size: int, hold_finished: bool) -> void:
 	_max_size = max_size
@@ -13,7 +14,8 @@ func _init(max_size: int, hold_finished: bool) -> void:
 func enqueue(def: Resource, cost: int, time: float) -> bool:
 	if _items.size() >= _max_size:
 		return false
-	_items.append({def = def, cost = cost, time = time, progress = 0.0})
+	_next_seq += 1
+	_items.append({def = def, cost = cost, time = time, progress = 0.0, seq = _next_seq})
 	return true
 
 ## Removes item i and returns its full cost (0 if there is no such item).
@@ -69,3 +71,8 @@ func index_of_last(id: StringName) -> int:
 		if _items[i].def.id == id:
 			return i
 	return -1
+
+## Order number of the most recently queued `id` (larger = newer across all queues), or -1.
+func seq_of_last(id: StringName) -> int:
+	var i := index_of_last(id)
+	return -1 if i < 0 else _items[i].seq
