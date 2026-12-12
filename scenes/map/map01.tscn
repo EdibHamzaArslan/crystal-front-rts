@@ -1,0 +1,280 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/map/game_map.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/map/obstacle.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ore/ore_field.tscn" id="3"]
+
+[sub_resource type="NavigationMesh" id="nav"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navmesh_source"
+cell_size = 0.25
+cell_height = 0.25
+agent_radius = 0.75
+region_min_size = 40.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(160, 2, 160)
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.33, 0.55, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("grass")
+size = Vector2(240, 240)
+
+[sub_resource type="StandardMaterial3D" id="dirt"]
+albedo_color = Color(0.55, 0.43, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="road_mesh"]
+material = SubResource("dirt")
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="pad"]
+albedo_color = Color(0.62, 0.53, 0.38, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="pad_mesh"]
+material = SubResource("pad")
+size = Vector2(26.0, 26.0)
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.26, 0.42, 0.18, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="edge_mesh"]
+material = SubResource("edge")
+size = Vector2(240, 240)
+
+[node name="Map01" type="Node3D"]
+script = ExtResource("1")
+
+[node name="NavRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("nav")
+
+[node name="Ground" type="StaticBody3D" parent="NavRegion" groups=["navmesh_source"]]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavRegion/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("ground_shape")
+
+[node name="Grass" type="MeshInstance3D" parent="NavRegion/Ground"]
+mesh = SubResource("ground_mesh")
+
+[node name="Outside" type="MeshInstance3D" parent="NavRegion/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("edge_mesh")
+
+[node name="Obstacles" type="Node3D" parent="NavRegion"]
+
+[node name="Trees0" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 0, 10)
+script = ExtResource("2")
+kind = 0
+size = Vector2(8, 14)
+seed = 1
+
+[node name="Trees1" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, -10)
+script = ExtResource("2")
+kind = 0
+size = Vector2(8, 14)
+seed = 1
+
+[node name="Trees2" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, 30)
+script = ExtResource("2")
+kind = 0
+size = Vector2(7, 6)
+seed = 2
+
+[node name="Trees3" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -30)
+script = ExtResource("2")
+kind = 0
+size = Vector2(7, 6)
+seed = 2
+
+[node name="Trees4" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -10)
+script = ExtResource("2")
+kind = 0
+size = Vector2(10, 8)
+seed = 3
+
+[node name="Trees5" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 10)
+script = ExtResource("2")
+kind = 0
+size = Vector2(10, 8)
+seed = 3
+
+[node name="Trees6" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 48)
+script = ExtResource("2")
+kind = 0
+size = Vector2(7, 7)
+seed = 4
+
+[node name="Trees7" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -48)
+script = ExtResource("2")
+kind = 0
+size = Vector2(7, 7)
+seed = 4
+
+[node name="Trees8" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -62)
+script = ExtResource("2")
+kind = 0
+size = Vector2(12, 10)
+seed = 5
+
+[node name="Trees9" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 62)
+script = ExtResource("2")
+kind = 0
+size = Vector2(12, 10)
+seed = 5
+
+[node name="Rocks10" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 32)
+script = ExtResource("2")
+kind = 1
+size = Vector2(5, 4)
+seed = 6
+
+[node name="Rocks11" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -32)
+script = ExtResource("2")
+kind = 1
+size = Vector2(5, 4)
+seed = 6
+
+[node name="Rocks12" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 0, -45)
+script = ExtResource("2")
+kind = 1
+size = Vector2(5, 6)
+seed = 7
+
+[node name="Rocks13" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, 45)
+script = ExtResource("2")
+kind = 1
+size = Vector2(5, 6)
+seed = 7
+
+[node name="Rocks14" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -8)
+script = ExtResource("2")
+kind = 1
+size = Vector2(4, 4)
+seed = 8
+
+[node name="Rocks15" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 8)
+script = ExtResource("2")
+kind = 1
+size = Vector2(4, 4)
+seed = 8
+
+[node name="Ridge16" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -30)
+script = ExtResource("2")
+kind = 3
+size = Vector2(22, 4)
+seed = 9
+
+[node name="Ridge17" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 30)
+script = ExtResource("2")
+kind = 3
+size = Vector2(22, 4)
+seed = 9
+
+[node name="Pond18" type="StaticBody3D" parent="NavRegion/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("2")
+kind = 2
+size = Vector2(10, 10)
+seed = 10
+
+[node name="OreFields" type="Node3D" parent="."]
+
+[node name="Ore0" parent="OreFields" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 64)
+amount = 10000
+
+[node name="Ore1" parent="OreFields" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -64)
+amount = 10000
+
+[node name="Ore2" parent="OreFields" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -18)
+amount = 15000
+
+[node name="Ore3" parent="OreFields" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 18)
+amount = 15000
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="BasePad0" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 0.015, 55)
+mesh = SubResource("pad_mesh")
+
+[node name="BasePad1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0.015, -55)
+mesh = SubResource("pad_mesh")
+
+[node name="Road0" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(32.4786, 0, 3.5320, 0, 1, 0, -41.1395, 0, 2.7884, -33.000, 0.01, 29.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(24.7029, 0, 3.3172, 0, 1, 0, -26.9486, 0, 3.0408, -7.000, 0.01, -2.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(47.1651, 0, 2.7515, 0, 1, 0, -36.4458, 0, 3.5608, 26.000, 0.01, -31.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-32.4786, 0, -3.5320, 0, 1, 0, 41.1395, 0, -2.7884, 33.000, 0.01, -29.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-24.7029, 0, -3.3172, 0, 1, 0, 26.9486, 0, -3.0408, 7.000, 0.01, 2.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-47.1651, 0, -2.7515, 0, 1, 0, 36.4458, 0, -3.5608, -26.000, 0.01, 31.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road6" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-6.3416, 0, 4.4836, 0, 1, 0, -73.9854, 0, -0.3843, -63.000, 0.01, 5.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road7" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(38.8284, 0, 3.1820, 0, 1, 0, -38.8284, 0, 3.1820, -48.000, 0.01, -48.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road8" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(75.9938, 0, -0.2496, 0, 1, 0, 4.2219, 0, 4.4931, 6.000, 0.01, -64.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road9" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6.3416, 0, -4.4836, 0, 1, 0, 73.9854, 0, 0.3843, 63.000, 0.01, -5.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road10" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-38.8284, 0, -3.1820, 0, 1, 0, 38.8284, 0, -3.1820, 48.000, 0.01, 48.000)
+mesh = SubResource("road_mesh")
+
+[node name="Road11" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-75.9938, 0, 0.2496, 0, 1, 0, -4.2219, 0, -4.4931, -6.000, 0.01, 64.000)
+mesh = SubResource("road_mesh")
