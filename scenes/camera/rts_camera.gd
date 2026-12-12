@@ -10,7 +10,10 @@ const ZOOM_STEP := 4.0
 
 @export var bounds := Rect2(-80, -80, 160, 160)
 var input_enabled := true
-var distance := 55.0
+var distance := 55.0:
+	set(v):
+		distance = clampf(v, MIN_DIST, MAX_DIST)
+		_apply_distance()
 
 @onready var camera: Camera3D = $Camera3D
 var _dragging := false
@@ -40,6 +43,8 @@ func view_ground_corners() -> PackedVector3Array:
 			ground_point(s), ground_point(Vector2(0, s.y))])
 
 func _apply_distance() -> void:
+	if camera == null:
+		return
 	var a := deg_to_rad(PITCH_DEG)
 	camera.position = Vector3(0, sin(a), cos(a)) * distance
 	camera.rotation = Vector3(-a, 0, 0)
@@ -84,5 +89,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		focus_on(global_position)
 
 func _zoom(step: float) -> void:
-	distance = clampf(distance + step, MIN_DIST, MAX_DIST)
-	_apply_distance()
+	distance += step
