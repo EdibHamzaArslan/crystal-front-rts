@@ -94,7 +94,7 @@ func move_marker(pos: Vector3) -> void:
 	mi.scale = Vector3(1, 0.15, 1)
 	parent.add_child(mi)
 	mi.global_position = Vector3(pos.x, 0.05, pos.z)
-	get_tree().create_timer(MARKER_TIME).timeout.connect(mi.queue_free)
+	get_tree().create_timer(MARKER_TIME, false).timeout.connect(mi.queue_free)
 
 # --- internals ---
 
@@ -106,7 +106,7 @@ func _place(parent: Node, n: Node3D, pos: Vector3) -> void:
 	n.global_position = pos
 
 func _free_after(n: Node, secs: float) -> void:
-	get_tree().create_timer(secs).timeout.connect(n.queue_free)
+	get_tree().create_timer(secs, false).timeout.connect(n.queue_free)
 
 func _mat(c: Color) -> StandardMaterial3D:
 	if not _mats.has(c):
@@ -163,10 +163,15 @@ func _rocket(parent: Node, from: Vector3, to: Vector3) -> void:
 	tw.tween_callback(func(): trail.emitting = false)
 	tw.tween_interval(0.5)  # lets the trail's last puffs fade
 	tw.tween_callback(r.queue_free)
-	explosion_later(to, t)
+	_explosion_later(to, t)
 
-func explosion_later(pos: Vector3, secs: float) -> void:
-	get_tree().create_timer(secs).timeout.connect(func(): explosion(pos, false))
+## Delayed rocket impact; pausing holds the timer and a restarted match (new world) drops it.
+func _explosion_later(pos: Vector3, secs: float) -> void:
+	var w := _world()
+	var wid := w.get_instance_id() if w != null else 0  # id, not the node: a freed capture errors
+	get_tree().create_timer(secs, false).timeout.connect(func():
+		if wid != 0 and is_instance_valid(Game.world) and Game.world.get_instance_id() == wid:
+			explosion(pos, false))
 
 ## Small particle emitter: `amount` puffs of `c` over `life` seconds, `speed` m/s outward.
 func _burst(amount: int, life: float, c: Color, size: float, speed: float, gravity: float,
