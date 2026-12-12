@@ -6,45 +6,56 @@ All numbers are copied from the code and the `data/` files.
 
 ## 1. Concept map
 
+### What belongs to what
+
+```
+Match
+├── Game map
+│   ├── Ore field ×4
+│   └── Obstacle (trees, rocks, pond, ridge)
+└── Game
+    ├── Side ×2  (side 0 = player, side 1 = computer)
+    │   ├── Faction
+    │   ├── Money
+    │   ├── Power
+    │   └── Build slot
+    └── Entity  (anything with a side and HP)
+        ├── Unit
+        │   └── Harvester
+        └── Building
+            ├── Factory  (Barracks, War Factory) → has a production queue
+            └── Refinery
+```
+
+### Money
+
 ```mermaid
-flowchart LR
-    Match -->|sets up| Game
-    Match -->|loads| GameMap
-    Game -->|holds 2| Side
-    Game -->|registers| Entity
-
-    Side -->|plays as| Faction
-    Side -->|owns| Money
-    Side -->|owns| Power
-    Side -->|has 1| BuildSlot[Build slot]
-
-    Entity -->|is a| Unit
-    Entity -->|is a| Building
-    Unit -->|is a| Harvester
-    Entity -->|belongs to| Side
-    Entity -->|described by| Def[UnitDef or BuildingDef]
-    Faction -->|modifies stats of| Def
-
-    Building -->|factory has| Queue[Production queue]
-    Queue -->|trains| Unit
-    BuildSlot -->|makes ready| Building
-    Building -->|adds or uses| Power
-    Power -->|low power halves| Queue
-    Power -->|low power halves| BuildSlot
-
-    GameMap -->|contains| OreField[Ore field]
-    GameMap -->|contains| Obstacle
-    Harvester -->|collects from| OreField
+flowchart TB
+    Harvester -->|collects ore from| OreField[Ore field]
     Harvester -->|unloads at| Refinery
-    Refinery -->|is a kind of| Building
     Refinery -->|gives| Money
+    Orders -->|spends| Money
+```
 
-    Orders -->|only way to spend| Money
-    PlayerInput -->|uses| Orders
-    AIController -->|uses| Orders
-    AIController -->|asks| AIBrain
-    PlayerInput -->|controls side 0| Side
-    AIController -->|controls side 1| Side
+### Production
+
+```mermaid
+flowchart TB
+    BuildSlot[Build slot] -->|makes| Building
+    Factory -->|queue trains| Unit
+    PowerPlant[Power Plant] -->|makes| Power
+    Power -->|low power halves speed of| BuildSlot
+    Power -->|low power halves speed of| Factory
+```
+
+### Who controls what
+
+```mermaid
+flowchart TB
+    Player[Player input] -->|controls side 0| Orders
+    AI[AI controller] -->|controls side 1| Orders
+    AI -->|asks| Brain[AI brain]
+    Orders -->|queues and places| Production[Units and buildings]
 ```
 
 ## 2. Glossary
