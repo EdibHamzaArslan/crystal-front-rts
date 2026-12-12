@@ -21,10 +21,12 @@ func _ready() -> void:
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
 	volume_slider.step = 0.01
-	volume_slider.value = Sfx.DEFAULT_VOLUME
+	volume_slider.value = Sfx.volume
 	volume_slider.value_changed.connect(Sfx.set_master_volume)
 	box.add_child(volume_slider)
 
+## PauseMenu is added to the Match after PlayerInput, so it sees Esc first (later siblings get
+## unhandled input first). While placing it steps aside so PlayerInput cancels the placement.
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause") or blocked:
 		return

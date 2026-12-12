@@ -106,3 +106,14 @@ func test_restart_leaves_no_stale_entities() -> void:
 	assert_eq(Game.units_of(0).size(), 0)
 	assert_eq(Game.buildings_of(0).size(), 1)
 	await _finish(m2)
+
+func test_new_pause_menu_shows_current_volume() -> void:
+	var m = await _start()
+	m.get_node("PauseMenu").volume_slider.value = 0.3
+	m.queue_free()
+	await get_tree().process_frame
+	var m2 = await _start()
+	assert_almost(m2.get_node("PauseMenu").volume_slider.value, 0.3, 0.001)
+	assert_almost(AudioServer.get_bus_volume_db(0), linear_to_db(0.3), 0.01)
+	Sfx.set_master_volume(Sfx.DEFAULT_VOLUME)
+	await _finish(m2)

@@ -159,7 +159,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if e is Unit:
 				e.order_stop()
 	elif event.is_action_pressed(&"pause"):
-		if placing != &"":  # Esc only cancels placement in Milestone 2 (pause menu is Milestone 3)
+		if placing != &"":  # Esc cancels placement; otherwise PauseMenu (checked first, see its _unhandled_input) opens
 			cancel_placement()
 			get_viewport().set_input_as_handled()
 
