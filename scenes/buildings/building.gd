@@ -38,6 +38,10 @@ func _ready() -> void:
 func footprint() -> Rect2:
 	return PlacementRules.footprint_rect(global_position, def.footprint)
 
+## True for a living factory whose queue can take another unit.
+func has_room() -> bool:
+	return queue != null and is_alive() and queue.size() < QUEUE_MAX
+
 func set_rally(p: Vector3) -> void:
 	rally_point = p
 
@@ -96,7 +100,7 @@ func _spawn_free_harvester() -> void:
 ## Closest navmesh point to `p`, so a boxed-in exit never puts a unit inside geometry.
 func _nav_point(p: Vector3) -> Vector3:
 	var rid: RID = get_world_3d().navigation_map
-	if Game.map and "nav" in Game.map:
+	if Game.map:
 		rid = Game.map.nav.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(rid) == 0:
 		return p  # no navmesh yet
