@@ -6,7 +6,6 @@ var failures: Array[String] = []
 
 func _fail(msg: String) -> void:
 	failures.append(msg)
-	push_error("ASSERT: " + msg)
 
 func assert_true(cond: bool, msg := "") -> void:
 	if not cond:

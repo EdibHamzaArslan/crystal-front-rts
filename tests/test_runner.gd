@@ -1,7 +1,10 @@
 extends Node
 ## Discovers tests/test_*.gd, runs every test_* method, prints PASSED n / FAILED n: names, exits 0/1.
 
+var _logger := preload("res://tests/error_logger.gd").new()
+
 func _ready() -> void:
+	OS.add_logger(_logger)
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -15,8 +18,9 @@ func _ready() -> void:
 	var passed := 0
 	var failed: Array[String] = []
 	for f in files:
+		_logger.take()
 		var script: GDScript = load("res://tests/" + f)
-		if script == null or not script.can_instantiate():
+		if script == null or not script.can_instantiate() or not _logger.take().is_empty():
 			failed.append(f.get_basename() + " (load error)")
 			continue
 		var t: TestCase = script.new()
@@ -26,12 +30,15 @@ func _ready() -> void:
 			if not name.begins_with("test_"):
 				continue
 			t.failures.clear()
+			_logger.take()
 			if t.has_method("before_each"):
 				await t.before_each()
 			await Callable(t, name).call()
 			if t.has_method("after_each"):
 				await t.after_each()
 			var full := "%s.%s" % [f.get_basename(), name]
+			for e in _logger.take():
+				t.failures.append("error: " + e)
 			if t.failures.is_empty():
 				passed += 1
 			else:
