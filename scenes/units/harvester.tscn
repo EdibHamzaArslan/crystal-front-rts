@@ -1,0 +1,165 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/units/harvester.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="mat_tread"]
+albedo_color = Color(0.180, 0.184, 0.200, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_hull"]
+albedo_color = Color(0.549, 0.565, 0.588, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_team"]
+albedo_color = Color(1.000, 1.000, 1.000, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_bin"]
+albedo_color = Color(0.420, 0.430, 0.450, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_ore"]
+albedo_color = Color(1.000, 0.820, 0.150, 1)
+emission_enabled = true
+emission = Color(0.600, 0.450, 0.050, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="tread"]
+size = Vector3(0.6, 0.6, 3.4)
+
+[sub_resource type="BoxMesh" id="chassis"]
+size = Vector3(1.9, 0.5, 3.4)
+
+[sub_resource type="BoxMesh" id="cab"]
+size = Vector3(1.7, 0.8, 1.0)
+
+[sub_resource type="BoxMesh" id="bin"]
+size = Vector3(1.9, 0.9, 2.0)
+
+[sub_resource type="BoxMesh" id="ore_cube"]
+size = Vector3(0.45, 0.45, 0.45)
+
+[sub_resource type="CylinderMesh" id="cab_round"]
+top_radius = 0.75
+bottom_radius = 0.85
+height = 0.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="hit"]
+radius = 1.5
+height = 1.8
+
+[node name="Harvester" type="Node3D"]
+script = ExtResource("1")
+radius = 1.5
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 1.0
+path_height_offset = 0.5
+height = 1.8
+radius = 1.5
+avoidance_enabled = true
+neighbor_distance = 8.0
+max_neighbors = 8
+time_horizon_agents = 0.5
+
+[node name="Hitbox" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("hit")
+
+[node name="ModelAzure" type="Node3D" parent="."]
+
+[node name="TreadL" type="MeshInstance3D" parent="ModelAzure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.3, 0)
+mesh = SubResource("tread")
+material_override = SubResource("mat_tread")
+
+[node name="TreadR" type="MeshInstance3D" parent="ModelAzure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.3, 0)
+mesh = SubResource("tread")
+material_override = SubResource("mat_tread")
+
+[node name="Chassis" type="MeshInstance3D" parent="ModelAzure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("chassis")
+material_override = SubResource("mat_hull")
+
+[node name="Cab" type="MeshInstance3D" parent="ModelAzure" groups=["team_color"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1.1)
+mesh = SubResource("cab_round")
+material_override = SubResource("mat_team")
+
+[node name="Bin" type="MeshInstance3D" parent="ModelAzure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.6)
+mesh = SubResource("bin")
+material_override = SubResource("mat_bin")
+
+[node name="Cargo" type="Node3D" parent="ModelAzure"]
+visible = false
+
+[node name="Ore1" type="MeshInstance3D" parent="ModelAzure/Cargo"]
+transform = Transform3D(0.92, 0, 0.39, 0, 1, 0, -0.39, 0, 0.92, -0.45, 1.85, 0.2)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")
+
+[node name="Ore2" type="MeshInstance3D" parent="ModelAzure/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.85, 0.5)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")
+
+[node name="Ore3" type="MeshInstance3D" parent="ModelAzure/Cargo"]
+transform = Transform3D(0.71, 0, -0.71, 0, 1, 0, 0.71, 0, 0.71, -0.1, 1.85, 1.1)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")
+
+[node name="ModelCrimson" type="Node3D" parent="."]
+visible = false
+
+[node name="TreadL" type="MeshInstance3D" parent="ModelCrimson"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.3, 0)
+mesh = SubResource("tread")
+material_override = SubResource("mat_tread")
+
+[node name="TreadR" type="MeshInstance3D" parent="ModelCrimson"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.3, 0)
+mesh = SubResource("tread")
+material_override = SubResource("mat_tread")
+
+[node name="Chassis" type="MeshInstance3D" parent="ModelCrimson"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("chassis")
+material_override = SubResource("mat_hull")
+
+[node name="Cab" type="MeshInstance3D" parent="ModelCrimson" groups=["team_color"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -1.15)
+mesh = SubResource("cab")
+material_override = SubResource("mat_team")
+
+[node name="Bin" type="MeshInstance3D" parent="ModelCrimson"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.6)
+mesh = SubResource("bin")
+material_override = SubResource("mat_bin")
+
+[node name="Cargo" type="Node3D" parent="ModelCrimson"]
+visible = false
+
+[node name="Ore1" type="MeshInstance3D" parent="ModelCrimson/Cargo"]
+transform = Transform3D(0.92, 0, 0.39, 0, 1, 0, -0.39, 0, 0.92, -0.45, 1.85, 0.2)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")
+
+[node name="Ore2" type="MeshInstance3D" parent="ModelCrimson/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.85, 0.5)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")
+
+[node name="Ore3" type="MeshInstance3D" parent="ModelCrimson/Cargo"]
+transform = Transform3D(0.71, 0, -0.71, 0, 1, 0, 0.71, 0, 0.71, -0.1, 1.85, 1.1)
+mesh = SubResource("ore_cube")
+material_override = SubResource("mat_ore")

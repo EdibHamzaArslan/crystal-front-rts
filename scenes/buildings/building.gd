@@ -43,7 +43,8 @@ func _process(delta: float) -> void:
 		return
 	for d in queue.tick(delta, Game.sides[side].production_speed()):
 		var u := Game.spawn_unit(d.id, side, _nav_point($Exit.global_position))
-		u.order_move(rally_point)
+		if not u is Harvester:  # a harvester goes straight to work instead of the rally point
+			u.order_move(rally_point)
 		Game.sides[side].units_built += 1
 
 func take_damage(amount: float, attacker: Entity) -> void:
@@ -61,9 +62,9 @@ func _die() -> void:
 		Game.map.request_rebake()
 	super()
 
-## Task 7 adds the harvester scene; until then the refinery comes without one.
+## A new refinery comes with one free harvester at its Dock.
 func _spawn_free_harvester() -> void:
-	if _dead or not ResourceLoader.exists(Defs.unit(&"harvester").scene_path):
+	if _dead:
 		return
 	Game.spawn_unit(&"harvester", side, _nav_point($Dock.global_position))
 

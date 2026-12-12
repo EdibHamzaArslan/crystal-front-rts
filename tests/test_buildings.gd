@@ -120,9 +120,7 @@ func test_low_power_halves_speed() -> void:
 	await wait_seconds(4.5)
 	assert_eq(Game.sides[0].units_built, 1)
 
-func test_refinery_spawns_free_harvester() -> void:  # enabled in Task 7: the harvester scene doesn't exist yet
-	if not ResourceLoader.exists(Defs.unit(&"harvester").scene_path):
-		return
+func test_refinery_spawns_free_harvester() -> void:
 	_base(); Game.spawn_building(&"power_plant", 0, Vector3(-10, 0, 8))
 	var r := Game.spawn_building(&"refinery", 0, Vector3(-10, 0, -8))
 	await wait_seconds(0.5)

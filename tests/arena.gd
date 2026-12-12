@@ -33,5 +33,24 @@ func request_rebake() -> void:
 func is_rebaking() -> bool:
 	return _rebake_pending or _bakes > 0
 
+## Adds an ore field under the arena (so ore_fields() and Game.map see it).
+func add_ore(pos: Vector3, amount: int) -> OreField:
+	var f: OreField = load("res://scenes/ore/ore_field.tscn").instantiate()
+	f.amount = amount
+	f.position = pos
+	add_child(f)
+	return f
+
+func ore_fields() -> Array[OreField]:
+	var out: Array[OreField] = []
+	for f in get_tree().get_nodes_in_group("ore_fields"):
+		if is_ancestor_of(f):
+			out.append(f)
+	return out
+
+## Footprints that buildings may not overlap: the arena's ore fields.
 func blocker_rects() -> Array[Rect2]:
-	return []
+	var out: Array[Rect2] = []
+	for f in ore_fields():
+		out.append(f.footprint())
+	return out
