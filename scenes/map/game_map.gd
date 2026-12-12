@@ -9,15 +9,18 @@ const BOUNDS := Rect2(-80, -80, 160, 160)
 @onready var nav: NavigationRegion3D = $NavRegion
 
 var _rebake_pending := false
+var _bakes := 0  # bakes started and not yet reported by nav_ready
 
 ## Bakes the navmesh on a thread. Emits nav_ready once the navigation map has synced.
 func bake() -> void:
+	_bakes += 1
 	if nav.is_baking():
 		await nav.bake_finished
 	var since := NavigationServer3D.map_get_iteration_id(nav.get_navigation_map())
 	nav.bake_navigation_mesh(true)
 	await nav.bake_finished
 	await wait_nav_synced(nav, since)
+	_bakes -= 1
 	nav_ready.emit()
 
 ## Waits until the navigation map has synced past iteration `since` (read before the bake, so a
@@ -45,6 +48,10 @@ func request_rebake() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_rebake_pending = false
 	bake()
+
+## True while a requested rebake hasn't been reported by nav_ready yet.
+func is_rebaking() -> bool:
+	return _rebake_pending or _bakes > 0
 
 func start_position(side: int) -> Vector3:
 	return Vector3(-55, 0, 55) if side == 0 else Vector3(55, 0, -55)

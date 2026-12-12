@@ -4,6 +4,7 @@ extends Node
 signal entity_died(e: Entity)
 signal building_attacked(side: int, attacker: Entity)
 signal message(text: String, side: int)
+signal building_ready(side: int)
 
 var sides: Array[SideState] = []
 var map: Node  # GameMap or the test arena
@@ -38,9 +39,12 @@ func units_of(side: int) -> Array[Unit]:
 			out.append(e)
 	return out
 
-## Non-unit entities. Typed as Entity until the Building class exists (Task 6).
-func buildings_of(side: int) -> Array[Entity]:
-	return _entities.filter(func(e: Entity): return e.side == side and not e is Unit)
+func buildings_of(side: int) -> Array[Building]:
+	var out: Array[Building] = []
+	for e in _entities:
+		if e.side == side and e is Building:
+			out.append(e)
+	return out
 
 func enemies_of(side: int) -> Array[Entity]:
 	return _entities.filter(func(e: Entity): return e.side != side)
@@ -56,3 +60,18 @@ func spawn_unit(id: StringName, side: int, pos: Vector3) -> Unit:
 	u.position = pos
 	world.add_child(u)
 	return u
+
+## Free and unchecked: for HQ setup and for Orders.place_building.
+func spawn_building(id: StringName, side: int, pos: Vector3) -> Building:
+	var def := Defs.building(id)
+	var b: Building = load(def.scene_path).instantiate()
+	b.setup(side, def)
+	b.position = pos
+	world.add_child(b)
+	return b
+
+## Ticks each side's build slot; a building that just became READY emits building_ready.
+func _process(delta: float) -> void:
+	for s in sides:
+		if not s.build_slot.tick(delta, s.production_speed()).is_empty():
+			building_ready.emit(s.index)
