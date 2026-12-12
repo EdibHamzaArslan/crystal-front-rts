@@ -54,6 +54,9 @@ func take_damage(amount: float, attacker: Entity) -> void:
 	Game.building_attacked.emit(side, attacker)
 	super(amount, attacker)
 
+func ring_radius() -> float:
+	return def.footprint.length() * 0.5 if def else radius
+
 func _die() -> void:
 	Game.sides[side].remove_building(def)
 	if is_instance_valid(_last_attacker) and _last_attacker.side != side:

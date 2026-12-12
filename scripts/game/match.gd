@@ -10,6 +10,7 @@ static var player_faction: StringName = &"azure"  # set by the main menu
 @onready var world: Node3D = $World
 @onready var camera: RTSCamera = $Camera
 @onready var player_input: PlayerInput = $PlayerInput
+@onready var hud: Hud = $HUD
 
 func _ready() -> void:
 	Game.reset()
@@ -17,6 +18,7 @@ func _ready() -> void:
 	Game.map = map
 	Game.world = world
 	player_input.camera = camera
+	hud.setup(map, camera, player_input)
 	await map.bake()
 	for s in 2:
 		Game.spawn_building(&"hq", s, map.start_position(s))
