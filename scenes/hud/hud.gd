@@ -192,7 +192,10 @@ func _update_selection() -> void:
 			hint = ""
 	elif sel.size() > 1:
 		var same := sel.all(func(e: Entity) -> bool: return e.def == sel[0].def)
-		title = "%d %ss selected" % [sel.size(), sel[0].def.display_name] if same \
+		var plural: String = sel[0].def.display_name
+		if not plural.ends_with("s"):
+			plural += "s"
+		title = "%d %s selected" % [sel.size(), plural] if same \
 				else "%d units selected" % sel.size()
 		hint = "Right-click to move / attack"
 	sel_title.text = title

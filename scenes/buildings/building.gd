@@ -7,6 +7,7 @@ const QUEUE_MAX := 5
 
 var queue: ProductionQueue  # null unless def.produces has entries
 var rally_point: Vector3
+var _rally_n := 0  # units sent to the rally point so far; spreads them around it
 var _last_attacker: Entity
 
 ## Call before adding to the tree. Radius is half the shorter footprint side, so units' range
@@ -25,7 +26,9 @@ func _ready() -> void:
 	if def == null:
 		set_process(false)
 		return
-	rally_point = $Exit.global_position
+	var out: Vector3 = $Exit.global_position - global_position
+	out.y = 0.0
+	rally_point = $Exit.global_position + out.normalized() * 4.0  # clear of the spawn point
 	Game.sides[side].add_building(def)
 	if Game.map:
 		Game.map.request_rebake()
@@ -38,13 +41,20 @@ func footprint() -> Rect2:
 func set_rally(p: Vector3) -> void:
 	rally_point = p
 
+## Rally point for the next unit: the first goes to the point itself, the rest to a 3x3 grid around it.
+func _next_rally_slot() -> Vector3:
+	var grid := SelectionRules.spread(rally_point, 9)
+	var i := _rally_n % 9
+	_rally_n += 1
+	return grid[4] if i == 0 else grid[i - 1 if i <= 4 else i]
+
 func _process(delta: float) -> void:
 	if queue == null or _dead:
 		return
 	for d in queue.tick(delta, Game.sides[side].production_speed()):
 		var u := Game.spawn_unit(d.id, side, _nav_point($Exit.global_position))
 		if not u is Harvester:  # a harvester goes straight to work instead of the rally point
-			u.order_move(rally_point)
+			u.order_move(_next_rally_slot())
 		Game.sides[side].units_built += 1
 
 func take_damage(amount: float, attacker: Entity) -> void:

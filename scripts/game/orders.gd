@@ -11,6 +11,7 @@ static func order_unit(side: int, id: StringName) -> bool:
 		return false
 	var factory := _pick_factory(side, def.produced_at)
 	if factory == null:
+		_fail(side, "Queue full")
 		return false  # every queue of this type is full
 	var cost := Stats.cost(def, s.faction)
 	if not s.spend(cost):
@@ -57,7 +58,7 @@ static func cancel_building(side: int) -> bool:
 	return true
 
 ## Footprint of `id` centered at `pos` is inside the map, clear of buildings, map blockers and
-## units (1×1 m each), and within PlacementRules.MAX_GAP of one of the side's buildings.
+## units (a square of their own diameter), and within PlacementRules.MAX_GAP of one of the side's buildings.
 static func can_place(side: int, id: StringName, pos: Vector3) -> bool:
 	var r := PlacementRules.footprint_rect(pos, Defs.building(id).footprint)
 	var own: Array[Rect2] = []
@@ -68,7 +69,7 @@ static func can_place(side: int, id: StringName, pos: Vector3) -> bool:
 			if s == side:
 				own.append(b.footprint())
 		for u in Game.units_of(s):
-			blockers.append(PlacementRules.footprint_rect(u.global_position, Vector2.ONE))
+			blockers.append(PlacementRules.footprint_rect(u.global_position, Vector2.ONE * u.radius * 2.0))
 	blockers.append_array(Game.map.blocker_rects())
 	var map: Object = Game.map
 	return PlacementRules.is_valid(r, own, blockers, map.BOUNDS)

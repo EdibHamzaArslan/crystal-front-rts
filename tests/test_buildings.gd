@@ -76,7 +76,10 @@ func test_unit_queue_max_five_per_factory() -> void:
 	Game.spawn_building(&"barracks", 0, Vector3(-10, 0, -8))
 	for i in 5:
 		assert_true(Orders.order_unit(0, &"soldier"))
+	var msgs := []
+	Game.message.connect(func(text, s): msgs.append([text, s]))
 	assert_true(not Orders.order_unit(0, &"soldier")); assert_eq(Game.sides[0].money, 5000 - 5 * 150)
+	assert_true(msgs.has(["Queue full", 0]), str(msgs))
 
 func test_building_slot_flow_and_refund() -> void:
 	_base()
@@ -99,6 +102,28 @@ func test_cannot_place_on_units() -> void:  # Review Focus 1
 	_base(); Game.spawn_unit(&"soldier", 0, Vector3(-8, 0, 0))
 	assert_true(not Orders.can_place(0, &"power_plant", Vector3(-8, 0, 0)))
 	assert_true(Orders.can_place(0, &"power_plant", Vector3(-8, 0, 8)))
+
+func test_unit_size_blocks_placement() -> void:
+	_base(); var h := Game.spawn_unit(&"harvester", 0, Vector3(-8, 0, 14))
+	h.set_physics_process(false)
+	var pp := Defs.building(&"power_plant").footprint
+	var edge_z := 8.0 - pp.y / 2.0  # planned plant at z=8: its near edge
+	h.global_position = Vector3(-8, 0, edge_z - 1.0)
+	assert_true(not Orders.can_place(0, &"power_plant", Vector3(-8, 0, 8)))
+	h.global_position = Vector3(-8, 0, 20)
+	assert_true(Orders.can_place(0, &"power_plant", Vector3(-8, 0, 8)))
+
+func test_trained_units_do_not_stack() -> void:
+	_base(); Game.spawn_building(&"power_plant", 0, Vector3(-10, 0, 8))
+	Game.spawn_building(&"barracks", 0, Vector3(-10, 0, -8))
+	for i in 3:
+		assert_true(Orders.order_unit(0, &"soldier"))
+	await wait_seconds(24.0)
+	var us := Game.units_of(0)
+	assert_eq(us.size(), 3)
+	for i in us.size():
+		for j in range(i + 1, us.size()):
+			assert_true(us[i].global_position.distance_to(us[j].global_position) > 0.8)
 
 func test_cannot_place_on_buildings_or_outside_bounds() -> void:
 	_base()
