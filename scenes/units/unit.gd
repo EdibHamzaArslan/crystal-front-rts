@@ -58,6 +58,9 @@ func order_attack(t: Entity) -> void:
 func order_stop() -> void:
 	_end_order()
 
+func is_idle() -> bool:
+	return order == Order.IDLE
+
 ## Goes idle where it stands. Used when an order ends by itself; order_stop() is the player's X.
 func _end_order() -> void:
 	order = Order.IDLE

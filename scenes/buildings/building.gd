@@ -69,6 +69,9 @@ func ring_radius() -> float:
 
 func _die() -> void:
 	Game.sides[side].remove_building(def)
+	if queue != null:  # queued units are paid for but will never be built: refund, newest first
+		while queue.size() > 0:
+			Game.sides[side].refund(queue.cancel(queue.size() - 1))
 	if is_instance_valid(_last_attacker) and _last_attacker.side != side:
 		Game.sides[_last_attacker.side].buildings_destroyed += 1
 	if Game.map:
