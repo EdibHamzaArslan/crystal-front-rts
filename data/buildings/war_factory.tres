@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/building_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"war_factory"
+display_name = "War Factory"
+description = "Builds Tanks and Harvesters. Uses 40 power."
+cost = 2000
+build_time = 20.0
+max_hp = 1500.0
+power = -40
+requires = &"refinery"
+produces = Array[StringName]([&"tank", &"harvester"])
+footprint = Vector2(9, 7)
+buildable = true
+scene_path = "res://scenes/buildings/war_factory.tscn"

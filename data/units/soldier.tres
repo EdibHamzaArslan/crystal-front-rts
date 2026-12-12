@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UnitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/unit_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soldier"
+display_name = "Soldier"
+description = "Basic rifle infantry. Strong vs Rocket Soldiers, weak vs Tanks."
+cost = 150
+build_time = 5.0
+max_hp = 100.0
+armor = &"infantry"
+speed = 4.0
+attack_range = 10.0
+weapon = &"bullets"
+damage = 10.0
+reload = 0.8
+splash_radius = 0.0
+produced_at = &"barracks"
+scene_path = "res://scenes/units/soldier.tscn"

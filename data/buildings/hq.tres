@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/building_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hq"
+display_name = "Headquarters"
+description = "Your command center. Unlocks the Power Plant. Cannot be rebuilt."
+cost = 0
+build_time = 0.0
+max_hp = 3000.0
+power = 0
+requires = &""
+produces = Array[StringName]([])
+footprint = Vector2(10, 8)
+buildable = false
+scene_path = "res://scenes/buildings/hq.tscn"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/building_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"barracks"
+display_name = "Barracks"
+description = "Trains Soldiers and Rocket Soldiers. Uses 20 power."
+cost = 600
+build_time = 12.0
+max_hp = 1000.0
+power = -20
+requires = &"power_plant"
+produces = Array[StringName]([&"soldier", &"rocket_soldier"])
+footprint = Vector2(7, 5)
+buildable = true
+scene_path = "res://scenes/buildings/barracks.tscn"

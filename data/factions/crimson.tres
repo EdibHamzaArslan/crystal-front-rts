@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FactionDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/faction_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crimson"
+display_name = "Crimson Front"
+color = Color(0.843137, 0.235294, 0.196078, 1)
+hp_mul = 1.25
+speed_mul = 0.85
+cost_mul = 1.15
+time_mul = 1.1

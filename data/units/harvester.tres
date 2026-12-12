@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UnitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/unit_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"harvester"
+display_name = "Harvester"
+description = "Collects ore and brings it to a Refinery. Cannot attack."
+cost = 1200
+build_time = 15.0
+max_hp = 600.0
+armor = &"vehicle"
+speed = 5.0
+attack_range = 0.0
+weapon = &""
+damage = 0.0
+reload = 0.0
+splash_radius = 0.0
+produced_at = &"war_factory"
+scene_path = "res://scenes/units/harvester.tscn"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UnitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/unit_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rocket_soldier"
+display_name = "Rocket Soldier"
+description = "Anti-tank infantry. Strong vs Tanks, weak vs Soldiers."
+cost = 300
+build_time = 8.0
+max_hp = 90.0
+armor = &"infantry"
+speed = 3.5
+attack_range = 14.0
+weapon = &"rocket"
+damage = 50.0
+reload = 2.5
+splash_radius = 0.0
+produced_at = &"barracks"
+scene_path = "res://scenes/units/rocket_soldier.tscn"

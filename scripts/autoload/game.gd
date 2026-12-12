@@ -1,0 +1,58 @@
+extends Node
+## Match-wide state: the two sides and the registry of every living entity.
+
+signal entity_died(e: Entity)
+signal building_attacked(side: int, attacker: Entity)
+signal message(text: String, side: int)
+
+var sides: Array[SideState] = []
+var map: Node  # GameMap or the test arena
+var world: Node3D  # container that entities are spawned into
+var _entities: Array[Entity] = []
+
+func reset() -> void:
+	sides.clear()
+	_entities.clear()
+	map = null
+	world = null
+
+## Side 0 = player with `player_faction`, side 1 = AI with the other faction.
+func setup_sides(player_faction: StringName, money := 5000) -> void:
+	var other := &"crimson" if player_faction == &"azure" else &"azure"
+	sides = [SideState.new(0, Defs.faction(player_faction), money), SideState.new(1, Defs.faction(other), money)]
+
+func register(e: Entity) -> void:
+	if not _entities.has(e):
+		_entities.append(e)
+
+func unregister(e: Entity) -> void:
+	_entities.erase(e)
+
+func entities_of(side: int) -> Array[Entity]:
+	return _entities.filter(func(e: Entity): return e.side == side)
+
+func units_of(side: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for e in _entities:
+		if e.side == side and e is Unit:
+			out.append(e)
+	return out
+
+## Non-unit entities. Typed as Entity until the Building class exists (Task 6).
+func buildings_of(side: int) -> Array[Entity]:
+	return _entities.filter(func(e: Entity): return e.side == side and not e is Unit)
+
+func enemies_of(side: int) -> Array[Entity]:
+	return _entities.filter(func(e: Entity): return e.side != side)
+
+## Single visibility check for AI and minimap. No fog of war in v1.
+func is_visible_to(_side: int, _e: Entity) -> bool:
+	return true
+
+func spawn_unit(id: StringName, side: int, pos: Vector3) -> Unit:
+	var def := Defs.unit(id)
+	var u: Unit = load(def.scene_path).instantiate()
+	u.setup(side, def)
+	u.position = pos
+	world.add_child(u)
+	return u
