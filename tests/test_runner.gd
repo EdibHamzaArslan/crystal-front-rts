@@ -1,6 +1,8 @@
 extends Node
 ## Discovers tests/test_*.gd, runs every test_* method, prints PASSED n / FAILED n: names, exits 0/1.
 
+const TEST_TIMEOUT := 120.0  # real seconds per test, ignores time scale
+
 var _logger := preload("res://tests/error_logger.gd").new()
 
 func _ready() -> void:
@@ -31,12 +33,15 @@ func _ready() -> void:
 				continue
 			t.failures.clear()
 			_logger.take()
+			var full := "%s.%s" % [f.get_basename(), name]
+			var guard := get_tree().create_timer(TEST_TIMEOUT, true, false, true)
+			guard.timeout.connect(_on_timeout.bind(full))
 			if t.has_method("before_each"):
 				await t.before_each()
 			await Callable(t, name).call()
 			if t.has_method("after_each"):
 				await t.after_each()
-			var full := "%s.%s" % [f.get_basename(), name]
+			guard.timeout.disconnect(_on_timeout)
 			for e in _logger.take():
 				t.failures.append("error: " + e)
 			if t.failures.is_empty():
@@ -56,3 +61,7 @@ func _ready() -> void:
 	else:
 		print("FAILED %d: %s" % [failed.size(), ", ".join(failed)])
 		get_tree().quit(1)
+
+func _on_timeout(full: String) -> void:
+	print("FAILED 1: %s (timeout after %d s)" % [full, TEST_TIMEOUT])
+	get_tree().quit(1)

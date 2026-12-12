@@ -26,4 +26,4 @@ func wait_seconds(s: float) -> void:
 	var t := 0.0
 	while t < s:
 		await get_tree().physics_frame
-		t += get_physics_process_delta_time() * Engine.time_scale
+		t += get_physics_process_delta_time()  # already scaled by Engine.time_scale
