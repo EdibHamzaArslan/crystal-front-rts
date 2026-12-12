@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://tests/arena.gd" id="1"]
 
 [sub_resource type="NavigationMesh" id="nav"]
+resource_local_to_scene = true
 geometry_parsed_geometry_type = 1
 geometry_source_geometry_mode = 1
 geometry_source_group_name = &"navmesh_source"

@@ -119,3 +119,12 @@ func test_crowded_move_order_ends() -> void:  # review finding 2
 	await wait_seconds(20.0)
 	var stuck := us.filter(func(u): return u.order != Unit.Order.IDLE)
 	assert_eq(stuck.size(), 0, "units still in MOVE")
+
+func test_move_order_detours_around_wall() -> void:  # stall rule must not cancel a detour
+	var wall := Obstacle.new(); wall.kind = Obstacle.Kind.RIDGE; wall.size = Vector2(3, 30)
+	arena.add_child(wall)
+	arena.bake(); await arena.nav_ready
+	var u := Game.spawn_unit(&"rocket_soldier", 1, Vector3(-3, 0, 0))  # Crimson: slowest unit
+	u.order_move(Vector3(4, 0, 0))
+	await wait_seconds(20.0)
+	assert_true(u.global_position.distance_to(Vector3(4, 0, 0)) < 1.0, str(u.global_position))

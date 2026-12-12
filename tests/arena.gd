@@ -12,9 +12,10 @@ var _rebake_pending := false
 func bake() -> void:
 	if nav.is_baking():
 		await nav.bake_finished
+	var since := NavigationServer3D.map_get_iteration_id(nav.get_navigation_map())
 	nav.bake_navigation_mesh(true)
 	await nav.bake_finished
-	await GameMap.wait_nav_synced(nav)
+	await GameMap.wait_nav_synced(nav, since)
 	nav_ready.emit()
 
 func request_rebake() -> void:
