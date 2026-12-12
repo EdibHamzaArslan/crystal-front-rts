@@ -46,6 +46,8 @@ func _ready() -> void:
 	Game.message.connect(_on_message)
 	Game.building_ready.connect(_on_building_ready)
 	Game.building_attacked.connect(_on_building_attacked)
+	build_tab.pressed.connect(Sfx.ui.bind(&"click"))
+	units_tab.pressed.connect(Sfx.ui.bind(&"click"))
 	build_tab.pressed.connect(_show_tab.bind(0))
 	units_tab.pressed.connect(_show_tab.bind(1))
 
@@ -138,11 +140,13 @@ func _on_message(text: String, side: int) -> void:
 func _on_building_ready(side: int) -> void:
 	if side == SIDE:
 		_push("Building ready")
+		Sfx.ui(&"building_ready")
 
 func _on_building_attacked(side: int, _attacker: Entity) -> void:
 	if side == SIDE and _since_attack_msg >= ATTACK_MSG_EVERY:
 		_since_attack_msg = 0.0
 		_push("Base under attack")
+		Sfx.ui(&"alert")
 
 func _push(text: String) -> void:
 	_feed.append({text = text, left = MSG_TIME})

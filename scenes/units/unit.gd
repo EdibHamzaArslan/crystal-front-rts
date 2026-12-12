@@ -58,6 +58,9 @@ func order_attack(t: Entity) -> void:
 func order_stop() -> void:
 	_end_order()
 
+func is_idle() -> bool:
+	return order == Order.IDLE
+
 ## Goes idle where it stands. Used when an order ends by itself; order_stop() is the player's X.
 func _end_order() -> void:
 	order = Order.IDLE
@@ -122,6 +125,9 @@ func _fire(t: Entity) -> void:
 	_cooldown = def.reload
 	var at := t.global_position
 	fired.emit(self, at, def.weapon)
+	var lift := Vector3(0, 0.8, 0)
+	Effects.shot(global_position + lift, at + lift, def.weapon)
+	Sfx.play_at(Sfx.weapon_sound(def.weapon), global_position)
 	t.take_damage(CombatRules.damage(def.weapon, t.armor(), def.damage), self)
 	if def.splash_radius > 0.0:
 		for e in Game.enemies_of(side):

@@ -190,3 +190,12 @@ func test_boxed_in_exit_spawns_on_navmesh() -> void:  # Review Focus 5
 	assert_true(Vector2(t.global_position.x, t.global_position.z).distance_to(Vector2(exit_pos.x, exit_pos.z)) > 1.0, "not at the boxed-in exit")
 	for b in blockers:
 		assert_true(not b.footprint().has_point(Vector2(t.global_position.x, t.global_position.z)), "inside %s" % b.def.id)
+
+func test_dying_factory_refunds_its_queue() -> void:
+	_base(); Game.spawn_building(&"power_plant", 0, Vector3(-10, 0, 8))
+	var b := Game.spawn_building(&"barracks", 0, Vector3(-10, 0, -8))
+	assert_true(Orders.order_unit(0, &"soldier")); assert_true(Orders.order_unit(0, &"rocket_soldier"))
+	var s := Game.sides[0]
+	assert_eq(s.money, 5000 - 150 - 300)
+	b.take_damage(99999, null); await get_tree().process_frame
+	assert_eq(s.money, 5000); assert_eq(s.total_spent, 0)

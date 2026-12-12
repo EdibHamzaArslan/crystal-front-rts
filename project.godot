@@ -13,6 +13,7 @@ config/icon="res://icon.svg"
 Game="*res://scripts/autoload/game.gd"
 DebugTools="*res://scripts/autoload/debug_tools.gd"
 Effects="*res://scripts/autoload/effects.gd"
+Sfx="*res://scripts/autoload/sfx.gd"
 
 [display]
 

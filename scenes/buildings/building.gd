@@ -56,6 +56,8 @@ func _process(delta: float) -> void:
 		if not u is Harvester:  # a harvester goes straight to work instead of the rally point
 			u.order_move(_next_rally_slot())
 		Game.sides[side].units_built += 1
+		if side == 0:  # the player's side (HUD.SIDE)
+			Sfx.ui(&"unit_ready")
 
 func take_damage(amount: float, attacker: Entity) -> void:
 	if _dead:
@@ -69,11 +71,21 @@ func ring_radius() -> float:
 
 func _die() -> void:
 	Game.sides[side].remove_building(def)
+	if queue != null:  # queued units are paid for but will never be built: refund, newest first
+		while queue.size() > 0:
+			Game.sides[side].refund(queue.cancel(queue.size() - 1))
 	if is_instance_valid(_last_attacker) and _last_attacker.side != side:
 		Game.sides[_last_attacker.side].buildings_destroyed += 1
 	if Game.map:
 		Game.map.request_rebake()
 	super()
+
+## Large explosion, scorch mark and sound (instead of the unit death effect).
+func _death_fx() -> void:
+	var c := global_position
+	Effects.explosion(c + Vector3(0, 1.0, 0), true)
+	Effects.scorch(c, def.footprint.length() * 0.45)
+	Sfx.play_at(&"explosion_large", c)
 
 ## A new refinery comes with one free harvester at its Dock.
 func _spawn_free_harvester() -> void:

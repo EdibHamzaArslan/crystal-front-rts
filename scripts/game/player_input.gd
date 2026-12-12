@@ -159,7 +159,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if e is Unit:
 				e.order_stop()
 	elif event.is_action_pressed(&"pause"):
-		if placing != &"":  # Esc only cancels placement in Milestone 2 (pause menu is Milestone 3)
+		if placing != &"":  # Esc cancels placement; otherwise PauseMenu (checked first, see its _unhandled_input) opens
 			cancel_placement()
 			get_viewport().set_input_as_handled()
 
@@ -168,6 +168,7 @@ func _left_button(event: InputEventMouseButton) -> void:
 		if placing != &"":
 			_update_ghost(event.position)
 			if Orders.place_building(SIDE, _ghost_pos(event.position)):
+				Sfx.ui(&"place")
 				cancel_placement()
 			get_viewport().set_input_as_handled()
 			return  # while placing, clicks don't select
@@ -255,6 +256,7 @@ func _right_click(screen: Vector2) -> void:
 		&"move":
 			_move_group(units, ground)
 			Effects.move_marker(ground)
+			Sfx.ui(&"click")
 
 func _move_group(units: Array[Unit], center: Vector3) -> void:
 	var pts := SelectionRules.spread(center, units.size())

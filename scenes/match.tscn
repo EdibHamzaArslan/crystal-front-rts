@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/match.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/map/map01.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/camera/rts_camera.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/game/player_input.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/hud/hud.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/game/ai_controller.gd" id="6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skymat"]
 sky_top_color = Color(0.45, 0.62, 0.85, 1)
@@ -44,5 +45,7 @@ environment = SubResource("env")
 script = ExtResource("4")
 
 [node name="AI" type="Node" parent="."]
+script = ExtResource("6")
+side = 1
 
 [node name="HUD" parent="." instance=ExtResource("5")]
