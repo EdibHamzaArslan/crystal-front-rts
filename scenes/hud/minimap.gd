@@ -13,7 +13,7 @@ const KIND_COLORS := {
 const ORE := Color(0.95, 0.80, 0.25)
 const SIDE := 0
 
-var map: Node  # GameMap (needs BOUNDS)
+var map: GameMap
 var camera: RTSCamera
 var _terrain: Array = []  # [Rect2 world footprint, Color], filled on first draw
 var _ground: Array = []  # [PackedVector3Array world corners, Color]: roads and base pads
@@ -28,7 +28,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _bounds() -> Rect2:
-	return map.BOUNDS
+	return map.bounds
 
 func _to_mini(p: Vector3) -> Vector2:
 	return HudRules.world_to_minimap(p, _bounds(), size)
@@ -69,11 +69,10 @@ func _draw() -> void:
 		draw_colored_polygon(pts, g[1])
 	for t in _terrain:
 		draw_rect(_rect_to_mini(t[0]), t[1])
-	if map.has_method(&"ore_fields"):
-		for f in map.ore_fields():
-			var c := ORE
-			c.a = 0.25 + 0.75 * clampf(float(f.amount) / maxf(f.initial, 1.0), 0.0, 1.0)
-			draw_rect(_rect_to_mini(f.footprint()), c)
+	for f in map.ore_fields():
+		var c := ORE
+		c.a = 0.25 + 0.75 * clampf(float(f.amount) / maxf(f.initial, 1.0), 0.0, 1.0)
+		draw_rect(_rect_to_mini(f.footprint()), c)
 	for s in Game.sides.size():
 		var col := Game.sides[s].faction.color
 		for b in Game.buildings_of(s):

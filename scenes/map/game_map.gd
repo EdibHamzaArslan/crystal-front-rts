@@ -4,7 +4,7 @@ extends Node3D
 
 signal nav_ready
 
-const BOUNDS := Rect2(-80, -80, 160, 160)
+@export var bounds := Rect2(-80, -80, 160, 160)  # playable area (XZ)
 
 @onready var nav: NavigationRegion3D = $NavRegion
 

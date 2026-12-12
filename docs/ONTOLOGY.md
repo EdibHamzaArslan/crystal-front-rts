@@ -36,7 +36,7 @@ flowchart LR
     GameMap -->|contains| Obstacle
     Harvester -->|collects from| OreField
     Harvester -->|unloads at| Refinery
-    Refinery -->|is a| Building
+    Refinery -->|is a kind of| Building
     Refinery -->|gives| Money
 
     Orders -->|only way to spend| Money
@@ -196,8 +196,8 @@ then goes back to where it was standing.
 - **Attack waves:** wave *n* attacks when the army is worth 2500 × 1.25ⁿ.
   If the army is not big enough, the first wave goes anyway after 330 s.
   After 330 s, any army also attacks once income has stopped for 90 s.
-- **Defense:** when one of its buildings is attacked, its units attack the attacker. Units that are already
-  fighting another unit keep fighting. Units in an attack wave come back only if they are within 40 m of the base.
+- **Defense:** when one of its buildings is attacked, its units attack the attacker. Units already fighting
+  another unit keep fighting. Units in an attack wave that are more than 40 m from the base keep going.
 - It follows the same rules as the player: same money, same build times, and it acts only through `Orders`.
 
 ### Win condition

@@ -12,7 +12,7 @@ const BUTTON_SCENE := preload("res://scenes/hud/build_button.tscn")
 
 var player_input: PlayerInput
 var camera: RTSCamera
-var map: Node
+var map: GameMap
 
 @onready var overlay: HudOverlay = $Overlay
 @onready var messages: VBoxContainer = $Messages
@@ -52,7 +52,7 @@ func _ready() -> void:
 	units_tab.pressed.connect(_show_tab.bind(1))
 
 ## Wires the HUD to the match. Call after Game.setup_sides().
-func setup(p_map: Node, p_camera: RTSCamera, p_input: PlayerInput) -> void:
+func setup(p_map: GameMap, p_camera: RTSCamera, p_input: PlayerInput) -> void:
 	map = p_map
 	camera = p_camera
 	player_input = p_input

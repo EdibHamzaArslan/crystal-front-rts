@@ -1,6 +1,6 @@
 extends TestCase
 func test_clamp_focus() -> void:
-	var b := GameMap.BOUNDS
+	var b := Rect2(-80, -80, 160, 160)
 	assert_eq(RTSCamera.clamp_focus(Vector2(500, 0), b), Vector2(80, 0))
 	assert_eq(RTSCamera.clamp_focus(Vector2(-10, -300), b), Vector2(-10, -80))
 
