@@ -33,7 +33,10 @@ func order_harvest(f: OreField) -> void:
 	paused = false
 	if load >= LOAD or f == null or f.is_empty():
 		field = f if f != null and not f.is_empty() else null
-		_go_unload() if load > 0 else _seek()
+		if load > 0:
+			_go_unload()
+		else:
+			_seek()
 	else:
 		_go_field(f)
 
