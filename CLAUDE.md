@@ -9,6 +9,7 @@ Original 3D low-poly RTS in Godot 4.8 (GDScript, standard build). One player aga
 godot --headless --path . --import                                  # once, after adding or changing assets
 godot --headless --path . tests/test_runner.tscn                    # full suite, ~3 min
 godot --headless --path . tests/test_runner.tscn -- --only=test_combat
+python3 tools/test_reports.py                                       # reports viewer (tools/reports.py)
 ```
 
 - Last line is `PASSED n` or `FAILED n: <names>`. Run the focused file while working, the full suite before a PR.
@@ -31,6 +32,18 @@ godot --headless --path . tests/test_runner.tscn -- --only=test_combat
 - Each task starts on a new branch from an up-to-date `main`. When finished: push, open a PR on `EdibHamzaArslan/crystal-front-rts`, and leave the merge to the user.
 - Write to the user in simple English, with concrete lists. They want a finished, working result, not options to finish themselves.
 - All assets stay original (CC0). Credit anything new in `CREDITS.md`.
+
+## Playtest reports
+
+F9 in a match saves `reports/report_NNN.png` + `.txt` (game state; entities are numbered `#N`, and `*` marks the selected ones). The user browses them with `python3 tools/reports.py` (http://localhost:8765) and writes a note and a label into `report_NNN.json`.
+
+When the user says "read the new reports": for each `report_NNN.json` with a non-empty note and either no `report_NNN.claude.md` or a `.json` newer than it (the user corrected the note), read the note, the txt and the png, check the code involved, and write `report_NNN.claude.md` in simple English:
+- **You saw:** the problem or idea in your own words
+- **The state shows:** the facts from the txt that matter (entity numbers, orders, distances)
+- **Likely cause:** the code involved, as `file:line` (for an idea: where it would go)
+- **Planned change:** what you would do, in 1 to 3 lines
+
+Don't change any code until the user confirms the reading. Never edit their `.json`.
 
 ## Karpathy rules
 
