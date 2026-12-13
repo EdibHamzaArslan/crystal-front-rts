@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crystal Front reports</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #15181d; color: #dde3ea; display: flex; height: 100vh; }
+  nav { width: 200px; flex: none; background: #1d2128; padding: 12px; overflow-y: auto; }
+  nav h1 { font-size: 15px; margin: 0 0 12px; color: #7fb2ff; }
+  nav button { display: flex; justify-content: space-between; width: 100%; padding: 7px 10px; margin-bottom: 4px;
+    background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  nav button:hover { background: #2a303a; }
+  nav button.on { background: #2f6fd6; color: #fff; }
+  nav .unl { font-style: italic; }
+  main { flex: 1; overflow-y: auto; padding: 16px; }
+  .empty { color: #8a94a3; padding: 40px; text-align: center; }
+  .report { background: #1d2128; border-radius: 6px; padding: 12px; margin-bottom: 16px; }
+  .report h2 { font-size: 14px; margin: 0 0 8px; color: #9aa6b5; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .cols img { width: 100%; border-radius: 4px; display: block; }
+  .noimg { color: #8a94a3; padding: 20px; text-align: center; border: 1px dashed #3a414c; border-radius: 4px; }
+  pre { margin: 0; max-height: 320px; overflow: auto; background: #111418; padding: 8px; border-radius: 4px; font-size: 12px; }
+  .claude { white-space: pre-wrap; max-height: 320px; overflow: auto; background: #172234; padding: 8px; border-radius: 4px; }
+  .claude.none { color: #8a94a3; font-style: italic; background: #111418; }
+  .col-title { font-size: 11px; text-transform: uppercase; color: #8a94a3; margin-bottom: 4px; }
+  .edit { display: flex; gap: 12px; margin-top: 10px; align-items: flex-start; }
+  .edit textarea { flex: 1; min-height: 48px; resize: vertical; }
+  .edit input { width: 180px; }
+  .edit textarea, .edit input { background: #111418; color: inherit; border: 1px solid #3a414c; border-radius: 4px; padding: 6px; font: inherit; }
+  .saved { color: #6fcf7f; font-size: 12px; align-self: center; min-width: 50px; }
+</style>
+</head>
+<body>
+<nav><h1>Crystal Front reports</h1><div id="labels"></div></nav>
+<main id="list"></main>
+<datalist id="known"></datalist>
+<script>
+let reports = [];
+let current = "";  // "" = the Unlabelled pool
+let saving = Promise.resolve();  // saves go one at a time, so a later save can't be overtaken by an earlier one
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+async function load() {
+  reports = await (await fetch("/api/reports")).json();
+  render();
+}
+
+function render() {
+  const counts = new Map([["", 0]]);
+  for (const r of reports) counts.set(r.label, (counts.get(r.label) || 0) + 1);
+  if (!counts.has(current)) current = "";
+  const names = [...counts.keys()].filter(n => n).sort((a, b) => a.localeCompare(b));
+
+  document.getElementById("labels").replaceChildren(...["", ...names].map(n => {
+    const b = el("button", { className: (n === current ? "on " : "") + (n ? "" : "unl"),
+      onclick: () => { current = n; render(); } },
+      el("span", { textContent: n || "Unlabelled" }), el("span", { textContent: counts.get(n) }));
+    return b;
+  }));
+  document.getElementById("known").replaceChildren(...names.map(n => el("option", { value: n })));
+
+  const shown = reports.filter(r => r.label === current);
+  document.getElementById("list").replaceChildren(...(shown.length ? shown.map(row)
+    : [el("div", { className: "empty", textContent: current ? "No reports here." : "No unlabelled reports. Press F9 in the game to make one." })]));
+}
+
+function row(r) {
+  const img = r.has_png
+    ? el("a", { href: "/img/" + r.id, target: "_blank" }, el("img", { src: "/img/" + r.id, loading: "lazy" }))
+    : el("div", { className: "noimg", textContent: "no screenshot" });
+  const claude = el("div", { className: "claude" + (r.claude ? "" : " none"),
+    textContent: r.claude || "Not read yet. Tell Claude: \"read the new reports\"." });
+  const note = el("textarea", { value: r.note, placeholder: "What went wrong, or your idea…" });
+  const label = el("input", { value: r.label, placeholder: "label", title: "Pick a label or type a new one" });
+  label.setAttribute("list", "known");
+  const saved = el("span", { className: "saved" });
+
+  function save() {
+    const body = JSON.stringify({ note: note.value, label: label.value });
+    saving = saving.then(() => fetch("/api/reports/" + r.id, { method: "POST", body })).then(done, () => done({ ok: false }));
+  }
+  function done(res) {
+    if (!res.ok) { saved.textContent = "not saved!"; saved.style.color = "#ff6b6b"; return; }
+    r.note = note.value;
+    r.label = label.value.trim();
+    if (r.label !== current) render();  // the row moves to its new label
+    else { saved.textContent = "saved"; setTimeout(() => saved.textContent = "", 1500); }
+  }
+  note.onchange = save;
+  label.onchange = save;
+
+  return el("div", { className: "report" },
+    el("h2", { textContent: "Report " + r.id }),
+    el("div", { className: "cols" },
+      el("div", {}, el("div", { className: "col-title", textContent: "Screenshot" }), img),
+      el("div", {}, el("div", { className: "col-title", textContent: "Game state" }), el("pre", { textContent: r.txt })),
+      el("div", {}, el("div", { className: "col-title", textContent: "How Claude reads it" }), claude)),
+    el("div", { className: "edit" }, note, label, saved));
+}
+
+load();
+</script>
+</body>
+</html>

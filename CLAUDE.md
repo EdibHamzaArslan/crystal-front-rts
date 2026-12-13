@@ -32,6 +32,18 @@ godot --headless --path . tests/test_runner.tscn -- --only=test_combat
 - Write to the user in simple English, with concrete lists. They want a finished, working result, not options to finish themselves.
 - All assets stay original (CC0). Credit anything new in `CREDITS.md`.
 
+## Playtest reports
+
+F9 in a match saves `reports/report_NNN.png` + `.txt` (game state; entities are numbered `#N`, and `*` marks the selected ones). The user browses them with `python3 tools/reports.py` (http://localhost:8765) and writes a note and a label into `report_NNN.json`.
+
+When the user says "read the new reports": for each `report_NNN.json` with a non-empty note and no `report_NNN.claude.md`, read the note, the txt and the png, check the code involved, and write `report_NNN.claude.md` in simple English:
+- **You saw:** the problem or idea in your own words
+- **The state shows:** the facts from the txt that matter (entity numbers, orders, distances)
+- **Likely cause:** the code involved, as `file:line` (for an idea: where it would go)
+- **Planned change:** what you would do, in 1 to 3 lines
+
+Don't change any code until the user confirms the reading. Never edit their `.json`.
+
 ## Karpathy rules
 
 These bias toward caution over speed. For trivial tasks, use judgment.

@@ -75,6 +75,12 @@ godot --headless --path . --export-release "Windows Desktop" export/crystal-fron
 The presets are in `export_presets.cfg`; builds go to `export/` (git-ignored).
 The Windows preset is defined but only the Linux build has been run.
 
+## Playtest reports
+
+Press F9 in a match to save a report (screenshot and game state) to `reports/`.
+To browse them, run `python3 tools/reports.py` and open http://localhost:8765.
+Write a note and a label on each report, then ask Claude to "read the new reports".
+
 ## Playtest checklist
 
 `docs/PLAYTEST.md` lists the manual checks to run before calling a build done.
