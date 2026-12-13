@@ -31,6 +31,7 @@ You can also open the folder in the Godot editor and press F5.
 | Right click | Order: move, attack, harvest (on selected units) |
 | X | Stop |
 | Esc | Cancel building placement, otherwise open the pause menu |
+| F9 | Save a playtest report (screenshot + game state) to `reports/` for bug reports |
 | Click on the minimap | Jump the camera there |
 
 ## Run the tests
