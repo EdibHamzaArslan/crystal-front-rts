@@ -74,7 +74,8 @@ function row(r) {
     ? el("a", { href: "/img/" + r.id, target: "_blank" }, el("img", { src: "/img/" + r.id, loading: "lazy" }))
     : el("div", { className: "noimg", textContent: "no screenshot" });
   const claude = el("div", { className: "claude" + (r.claude ? "" : " none"),
-    textContent: r.claude || "Not read yet. Tell Claude: \"read the new reports\"." });
+    textContent: r.claude || (r.note ? "Not read yet. Tell Claude: \"read the new reports\"."
+      : "Write a note first, then tell Claude: \"read the new reports\".") });
   const note = el("textarea", { value: r.note, placeholder: "What went wrong, or your idea…" });
   const label = el("input", { value: r.label, placeholder: "label", title: "Pick a label or type a new one" });
   label.setAttribute("list", "known");
