@@ -53,6 +53,16 @@ def save_meta(dir, id, note, label):
     return True
 
 
+def delete_report(dir, id):
+    if not _exists(dir, id):
+        return False
+    for ext in ("png", "json", "claude.md", "txt"):  # txt last: it is what makes the report show up
+        path = os.path.join(dir, f"report_{id}.{ext}")
+        if os.path.isfile(path):
+            os.remove(path)
+    return True
+
+
 def make_server(dir, port):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, body=b"", ctype="text/plain"):
@@ -84,6 +94,10 @@ def make_server(dir, port):
             except (ValueError, AttributeError):
                 return self._send(400, b"bad json")
             self._send(204 if ok else 404)
+
+        def do_DELETE(self):
+            id = self.path[len("/api/reports/"):] if self.path.startswith("/api/reports/") else ""
+            self._send(204 if delete_report(dir, id) else 404)
 
         def log_message(self, *args):
             pass  # keep the terminal quiet

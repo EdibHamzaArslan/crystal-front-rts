@@ -64,6 +64,16 @@ class ReportsTest(unittest.TestCase):
         self.assertFalse(reports.save_meta(self.dir, "999", "n", "l"))
         self.assertEqual(sorted(os.listdir(self.dir)), ["report_001.png", "report_001.txt"])
 
+    def test_delete_removes_all_files_of_one_report(self):
+        self.add("001")
+        self.add("002")
+        reports.save_meta(self.dir, "001", "n", "l")
+        write(os.path.join(self.dir, "report_001.claude.md"), "reading")
+        self.assertTrue(reports.delete_report(self.dir, "001"))
+        self.assertEqual(sorted(os.listdir(self.dir)), ["report_002.png", "report_002.txt"])
+        self.assertFalse(reports.delete_report(self.dir, "001"))
+        self.assertFalse(reports.delete_report(self.dir, "../report_002"))
+
     def test_http_roundtrip(self):
         self.add("001")
         server = reports.make_server(self.dir, 0)
@@ -77,6 +87,12 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual((got[0]["note"], got[0]["label"]), ("hi", "ideas"))
             self.assertEqual(urllib.request.urlopen(base + "/img/001").read(), b"png")
             self.assertIn(b"<html", urllib.request.urlopen(base + "/").read())
+            delete = urllib.request.Request(base + "/api/reports/001", method="DELETE")
+            self.assertEqual(urllib.request.urlopen(delete).status, 204)
+            self.assertEqual(json.load(urllib.request.urlopen(base + "/api/reports")), [])
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(delete)
+            self.assertEqual(e.exception.code, 404)
             for path in ["/img/../x", "/img/002", "/nope"]:
                 with self.assertRaises(urllib.error.HTTPError) as e:
                     urllib.request.urlopen(base + path)

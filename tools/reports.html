@@ -27,6 +27,8 @@
   .edit textarea { flex: 1; min-height: 48px; resize: vertical; }
   .edit input { width: 180px; }
   .edit textarea, .edit input { background: #111418; color: inherit; border: 1px solid #3a414c; border-radius: 4px; padding: 6px; font: inherit; }
+  .del { background: none; color: #ff8080; border: 1px solid #5a3030; border-radius: 4px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .del:hover { background: #5a3030; color: #fff; }
   .saved { color: #6fcf7f; font-size: 12px; align-self: center; min-width: 50px; }
 </style>
 </head>
@@ -92,6 +94,14 @@ function row(r) {
     if (r.label !== current) render();  // the row moves to its new label
     else { saved.textContent = "saved"; setTimeout(() => saved.textContent = "", 1500); }
   }
+  function del() {
+    if (!confirm(`Delete report ${r.id}? This removes its screenshot, game state, note and Claude's reading for good.`)) return;
+    saving = saving.then(() => fetch("/api/reports/" + r.id, { method: "DELETE" })).then(res => {
+      if (!res.ok) { saved.textContent = "not deleted!"; saved.style.color = "#ff6b6b"; return; }
+      reports = reports.filter(x => x !== r);
+      render();
+    }, () => { saved.textContent = "not deleted!"; saved.style.color = "#ff6b6b"; });
+  }
   note.onchange = save;
   label.onchange = save;
 
@@ -101,7 +111,7 @@ function row(r) {
       el("div", {}, el("div", { className: "col-title", textContent: "Screenshot" }), img),
       el("div", {}, el("div", { className: "col-title", textContent: "Game state" }), el("pre", { textContent: r.txt })),
       el("div", {}, el("div", { className: "col-title", textContent: "How Claude reads it" }), claude)),
-    el("div", { className: "edit" }, note, label, saved));
+    el("div", { className: "edit" }, note, label, saved, el("button", { className: "del", textContent: "Delete", onclick: del })));
 }
 
 load();
